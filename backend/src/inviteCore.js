@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import crypto from 'node:crypto';
 import { HttpError, EMAIL_RE } from './util.js';
+import { idPrefix } from './branding.js';
 
 // ONE constant for "how many candidates a session may have". Raise it with the env var once capacity tests justify it.
 export const maxCandidates = () => {
@@ -9,10 +10,10 @@ export const maxCandidates = () => {
 };
 
 const TESTER_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O/1/I
-export const makeTesterId = () => {
+export const makeTesterId = (prefix = 'HPAI') => {
   let s = '';
   for (let i = 0; i < 6; i++) s += TESTER_CHARS[crypto.randomInt(TESTER_CHARS.length)];
-  return `HPAI-T-${s}`;
+  return `${prefix}-T-${s}`;
 };
 export const makeToken = () => crypto.randomBytes(24).toString('base64url');
 export const hashToken = (t) => crypto.createHash('sha256').update(String(t)).digest('hex');
@@ -86,12 +87,13 @@ export async function assertCapacity(client, sessionId, adding) {
  * people: [{name,email}] -> [{id,tester_id,label,name,email,token,expires_at}] in the same order.
  */
 export async function createInvitesBulk(client, { sessionId, proctorId, people, expiresAt, nameLocked = false }) {
+  const prefix = await idPrefix(); // tester ids carry the organisation's short name (default HPAI)
   const out = new Array(people.length);
   let pending = people.map((p, i) => ({ i, p }));
   for (let round = 0; round < 6 && pending.length; round++) {
     const used = new Set();
     const rows = pending.map(({ i, p }) => {
-      let tid; do { tid = makeTesterId(); } while (used.has(tid));
+      let tid; do { tid = makeTesterId(prefix); } while (used.has(tid));
       used.add(tid);
       const token = makeToken();
       return { i, p, id: crypto.randomUUID(), token, tid, hash: hashToken(token) };

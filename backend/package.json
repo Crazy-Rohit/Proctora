@@ -1,5 +1,5 @@
 {
-  "name": "hpai-assessment-backend",
+  "name": "proctora-backend",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -10,6 +10,7 @@
     "seed": "node scripts/seed.js",
     "loadtest": "node scripts/loadtest.mjs",
     "test:bulk": "node scripts/integration-bulk.mjs",
+    "test:branding": "node scripts/integration-branding.mjs",
     "reset-admin-password": "node scripts/reset-admin-password.js",
     "grant-new-subjects": "node scripts/grant-new-subjects.js"
   },

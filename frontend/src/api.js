@@ -68,6 +68,9 @@ export const api = {
   subjects: () => get('/subjects'),
   // admin
   admin: {
+    // white-label branding (public GET lives in BrandingContext; these are admin-only writes)
+    updateBranding: (b) => put('/admin/branding', b),
+    resetBranding: () => post('/admin/branding/reset'),
     users: (role) => get(`/admin/users${qs({ role })}`),
     passwordResets: (status = 'all') => get(`/admin/password-resets${qs({ status })}`),
     passwordResetCount: () => get('/admin/password-resets/count'),

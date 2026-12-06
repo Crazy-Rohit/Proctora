@@ -1,10 +1,17 @@
 # Changelog
 
-All notable changes to the HPAI Assessment Platform. Versions follow [Semantic Versioning](https://semver.org/).
+All notable changes to the Proctora. Versions follow [Semantic Versioning](https://semver.org/).
 The version is shown in the app (login card and footer) and returned by `GET /api/health`.
 
 ## Unreleased
 
+- **White-label branding:** the admin can set the **app name, logo and colour theme** in **Admin -> Settings**. Stored in
+  Supabase (`app_settings`, logo kept in the database), applied to every page (also before login), the code editor,
+  charts, PDFs/certificates, tester IDs and reset e-mails. Colour pickers + presets, a live preview, and **colours
+  suggested automatically from the uploaded logo**. One deployment = one organisation. **The default look is now neutral:
+  greys and whites on dark / light black** (the previous navy / blue / green look is kept as the **HPAI** preset in
+  Settings). The default logo is now a neutral black / grey check-mark tile instead of the coloured mascot. See `docs/BRANDING.md`. `npm run gen:theme` regenerates `theme/base.css` after a change to the default.
+  Run `npm run migrate` once (adds the `app_settings` table; no new environment variables).
 - **Fix:** reissuing an unused *resume* link no longer turns it into a start link (which failed with a server error when
   redeemed); it stays a resume link, and an old start link for a tester who already started now returns a clear message.
 - **Drag-and-drop question types (v1.1):** three new interactive types with partial marking and sealed answers —

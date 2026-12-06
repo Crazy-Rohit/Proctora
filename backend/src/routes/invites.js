@@ -10,6 +10,7 @@ import {
 } from '../inviteCore.js';
 import { unusablePassword } from '../passwords.js';
 import { ttlCache } from '../cache.js';
+import { idPrefix } from '../branding.js';
 import { sendJsonEtag } from '../http.js';
 import { getSessionCached, dropSession } from '../sessionCache.js';
 
@@ -34,7 +35,7 @@ async function loadOwnSession(req, id) {
 async function insertInvite(client, { id, sessionId, proctorId, label, email = null, nameLocked = false, expiresAt, purpose = 'start', testerId, attemptId = null, candidateId = null }) {
   for (let i = 0; i < 8; i++) {
     const token = makeToken();
-    const tid = testerId || makeTesterId();
+    const tid = testerId || makeTesterId(await idPrefix());
     await client.query('SAVEPOINT inv_ins');
     try {
       const { rows } = await client.query(

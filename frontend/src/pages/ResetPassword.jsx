@@ -1,21 +1,23 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api.js';
+import { useBranding } from '../components/BrandingContext.jsx';
 import { Button, Field } from '../components/ui.jsx';
 import { clientPasswordProblem, strengthOf } from '../utils/passwordStrength.js';
 import { useWake } from '../utils/wake.js';
 import { APP_VERSION_LABEL } from '../version.js';
 
 function Shell({ title, children }) {
+  const brand = useBranding();
   return (
     <div className="login-screen">
       <div className="aurora" aria-hidden="true"><i /><i /><i /></div>
       <main>
         <section className="login-card auth-card" aria-labelledby="rp-title">
-          <img src="/logo-192.png" alt="HPAI" width="84" height="84" decoding="async" />
+          <img src={brand.logoSmall} alt={brand.app_name} width="84" height="84" decoding="async" />
           <h1 id="rp-title">{title}</h1>
           {children}
-          <p className="app-version app-version-login">HPAI Testing Assessment · {APP_VERSION_LABEL}</p>
+          <p className="app-version app-version-login">{brand.cert_title} · {APP_VERSION_LABEL}</p>
         </section>
       </main>
     </div>

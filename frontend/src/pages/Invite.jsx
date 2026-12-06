@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAuth } from '../components/AuthContext.jsx';
+import { useBranding } from '../components/BrandingContext.jsx';
 import TestRules from '../components/TestRules.jsx';
 import { Button, Field } from '../components/ui.jsx';
 import { useWake } from '../utils/wake.js';
@@ -34,6 +35,7 @@ export default function Invite() {
   const { token } = useParams();
   const nav = useNavigate();
   const { user, setSession } = useAuth();
+  const brand = useBranding();
   const [info, setInfo] = useState(null); // {status, ...}
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -91,7 +93,7 @@ export default function Invite() {
       <div className="aurora" aria-hidden="true"><i /><i /><i /></div>
       <main>
         <div className="login-card invite-card">
-          <img src="/logo-192.png" alt="HPAI" width="84" height="84" decoding="async" />
+          <img src={brand.logoSmall} alt={brand.app_name} width="84" height="84" decoding="async" />
           {!info && (
             <div className="invite-loading" role="status">
               <span className="spinner" /> {waking ? 'Waking up the server… this can take up to a minute. Please keep this page open.' : 'Checking your link…'}
@@ -119,7 +121,7 @@ export default function Invite() {
 
           {info?.status === 'valid' && (
             <form onSubmit={start} noValidate aria-labelledby="invite-title">
-              <h1 id="invite-title">{resume ? 'Resume your assessment' : 'HPAI Assessment'}</h1>
+              <h1 id="invite-title">{resume ? 'Resume your assessment' : brand.app_name}</h1>
               <p className="sub">{resume ? 'Your proctor sent you a one-time link to continue the test you already started.' : 'You have been invited to take a timed assessment.'}</p>
               <div className="invite-tester" title="Quote this ID if you need help from your proctor">
                 <span>Tester ID</span><b className="mono">{info.tester_id}</b>

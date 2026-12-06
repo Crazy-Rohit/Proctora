@@ -1,4 +1,4 @@
-# HPAI Assessment Platform — Architecture & Contract
+# Proctora — Architecture & Contract
 
 Stack: **React + Vite** (Vercel) · **Node/Express** (Render) · **Supabase Postgres** (via `DATABASE_URL`).
 Marking happens **in the browser**. **Questions live in code, not in the database**: the browser ships the full question bank (`frontend/src/bank/questions.generated.js`), the backend ships a metadata-only catalog (`backend/src/catalog.generated.js`). The backend only authenticates, picks which question ids a candidate gets, and stores answers/marks/timings/events.
@@ -205,6 +205,10 @@ The cap counts used links + live links (unused, not revoked, not expired) + dire
 - **Admin** (`/api/admin/*`): `GET /password-resets?status=pending|issued|all` (adds `effective_status`: an issued link past expiry shows `expired`), `GET /password-resets/count` (`{pending}`, cached 15 s), `POST /password-resets/:id/issue` -> `{token,expires_at,minutes,name,email}` once (replaces any earlier link; allowed for pending/issued/expired, 409 for used/dismissed), `POST /password-resets/:id/dismiss`. An admin temporary password (`PATCH /users/:id {password}`) closes the user's open requests. All actions are audit-logged; tokens are never logged.
 - **Sessions**: any password change (change-password, reset link, admin temporary password, `npm run reset-admin-password`) sets `password_changed_at` from the **app server's clock** (the same clock that stamps JWT `iat`, so DB clock skew cannot reject a fresh token); `requireAuth` rejects JWTs issued in an earlier second. `POST /auth/change-password` therefore returns a fresh `token` (the frontend stores it). Shared password rule: 8-128 chars, not the email / its local part, not a very common password.
 - **Frontend**: `Forgot password?` link on `Login`; `/forgot-password` (generic success + "what happens next"), `/reset-password/:token` (token check, new+confirm, strength hint, strips the token from the address bar on success, `Go to sign in`), admin `Users` -> **Password reset requests** card (`components/ResetRequests.jsx`: Create reset link -> link modal shown once with Copy, Dismiss) and a pending-count badge on the admin *Users* nav item (fetched on mount, every 60 s while the tab is visible, and after admin actions).
+
+## White-label branding
+Single organisation per deployment: name, logo (PNG in the DB) and a 3-colour theme live in `app_settings` (one row),
+edited by the admin at `/admin/settings`; public `GET /api/branding` themes every page. Full design, rules and tests: `docs/BRANDING.md`.
 
 ## Interactive question types (v1.1)
 Three drag & drop question types - `sequence` (order the steps of an ML pipeline), `match` (service <-> description), `architecture` (place services on a canvas) -

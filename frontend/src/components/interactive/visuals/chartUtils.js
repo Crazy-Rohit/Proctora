@@ -23,4 +23,5 @@ export function fmtNum(v) {
   return String(+v.toFixed(2));
 }
 
-export const TONE = { sky: '#7fb9d3', blue: '#1f6688', green: '#0bd37a', navy: '#173f59', amber: '#f2a93b', red: '#e0526a' };
+// brand tones are CSS variables so charts follow the organisation's theme; amber/red keep their warning meaning
+export const TONE = { sky: 'var(--b-7fb9d3)', blue: 'var(--blue)', green: 'var(--green)', navy: 'var(--navy)', amber: '#f2a93b', red: '#e0526a' };

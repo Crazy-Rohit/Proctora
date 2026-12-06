@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext.jsx';
+import { useBranding } from './BrandingContext.jsx';
 import { Button, Field, Modal, Spinner, useToast } from './ui.jsx';
 import { api, auth } from '../api.js';
 import { RESETS_CHANGED } from '../utils/resetEvents.js';
@@ -12,6 +13,7 @@ const NAV = {
     { to: '/admin/users', label: 'Users' },
     { to: '/admin/questions', label: 'Questions' },
     { to: '/admin/audit', label: 'Audit log' },
+    { to: '/admin/settings', label: 'Settings' },
   ],
   proctor: [
     { to: '/proctor', label: 'Dashboard', end: true },
@@ -43,11 +45,12 @@ function usePendingResets(enabled) {
 }
 
 export function Brand({ small }) {
+  const brand = useBranding();
   return (
     <div className="brand">
-      <img src="/logo-192.png" alt="HPAI" width="44" height="44" decoding="async" />
+      <img src={brand.logoSmall} alt={brand.org_name} width="44" height="44" decoding="async" />
       <div>
-        <strong>HPAI Assessment</strong>
+        <strong>{brand.app_name}</strong>
         {!small && <span>Testing Platform</span>}
       </div>
     </div>
@@ -85,6 +88,7 @@ function ChangePassword({ open, onClose }) {
 
 export default function Layout() {
   const { user, logout } = useAuth();
+  const brand = useBranding();
   const nav = useNavigate();
   const [menu, setMenu] = useState(false);
   const [pw, setPw] = useState(false);
@@ -141,7 +145,7 @@ export default function Layout() {
         </div>
       </header>
       <main className="page" id="content" tabIndex={-1}><div key={loc.pathname} className="page-enter"><Suspense fallback={<Spinner />}><Outlet /></Suspense></div></main>
-      <footer className="foot">HPAI Testing Assessment · Healthplans.ai · <span className="app-version">{APP_VERSION_LABEL}</span></footer>
+      <footer className="foot">{brand.cert_title} · {brand.org_name} · <span className="app-version">{APP_VERSION_LABEL}</span></footer>
       <ChangePassword open={pw} onClose={() => setPw(false)} />
     </div>
   );

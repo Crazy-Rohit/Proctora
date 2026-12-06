@@ -1,14 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import Editor from '@monaco-editor/react';
+import { useBranding } from './BrandingContext.jsx';
 
 const THEME = 'hpai-dark';
 
-function defineTheme(monaco) {
+/** `hex` = resolved palette (name -> #rrggbb) so the editor chrome follows the organisation's theme. */
+function defineTheme(monaco, hex = {}) {
+  const c = (name, fb) => hex[name] || fb;
+  const hpai = hex['--green'] === '#0bd37a' && hex['--navy'] === '#173f59'; // the HPAI preset keeps its original mint text / cursor
+  const cursor = hpai ? '#55dfa1' : hex['--green'] || '#b5b5b5';
+  const fg = hpai ? 'dffff2' : 'ececec';
   monaco.editor.defineTheme(THEME, {
     base: 'vs-dark',
     inherit: true,
     rules: [
-      { token: '', foreground: 'dffff2', background: '0a2333' },
+      { token: '', foreground: fg, background: c('--b-0a2333', '#0a2333').slice(1) },
       { token: 'comment', foreground: '5f8aa3', fontStyle: 'italic' },
       { token: 'keyword', foreground: 'c792ea' },
       { token: 'keyword.sql', foreground: 'c792ea' },
@@ -27,18 +33,18 @@ function defineTheme(monaco) {
       { token: 'string.key.json', foreground: '82aaff' },
     ],
     colors: {
-      'editor.background': '#0a2333',
-      'editor.foreground': '#dffff2',
-      'editorCursor.foreground': '#55dfa1',
-      'editor.selectionBackground': '#1f5a7a',
-      'editor.lineHighlightBackground': '#0f2e42',
-      'editorLineNumber.foreground': '#4d7389',
-      'editorLineNumber.activeForeground': '#a2cfe2',
-      'editorIndentGuide.background1': '#16384d',
-      'editorIndentGuide.activeBackground1': '#2a5a75',
-      'editorBracketMatch.background': '#1f5a7a66',
-      'editorBracketMatch.border': '#55dfa1',
-      'editorWidget.background': '#0d293b',
+      'editor.background': c('--b-0a2333', '#0a2333'),
+      'editor.foreground': `#${fg}`,
+      'editorCursor.foreground': cursor,
+      'editor.selectionBackground': c('--b-1f5a7a', '#1f5a7a'),
+      'editor.lineHighlightBackground': c('--b-0f2e42', '#0f2e42'),
+      'editorLineNumber.foreground': c('--b-4d7389', '#4d7389'),
+      'editorLineNumber.activeForeground': c('--sky', '#a2cfe2'),
+      'editorIndentGuide.background1': c('--b-16384d', '#16384d'),
+      'editorIndentGuide.activeBackground1': c('--b-2a5a75', '#2a5a75'),
+      'editorBracketMatch.background': `${c('--b-1f5a7a', '#1f5a7a')}66`,
+      'editorBracketMatch.border': cursor,
+      'editorWidget.background': c('--b-0d293b', '#0d293b'),
     },
   });
   try {
@@ -57,6 +63,7 @@ const LINT_DEBOUNCE_MS = 600;
  * `lint`: optional language id (e.g. 'java') -> live tree-sitter syntax errors shown as red squiggles (debounced).
  */
 export default function CodeEditor({ language = 'python', value, onChange, height = 360, readOnly = false, path, lint = null }) {
+  const { palette } = useBranding();
   const [fallback, setFallback] = useState(false);
   const [instance, setInstance] = useState(null); // { editor, monaco }
   const mounted = useRef(false);
@@ -126,7 +133,7 @@ export default function CodeEditor({ language = 'python', value, onChange, heigh
       path={path}
       value={value}
       theme={THEME}
-      beforeMount={defineTheme}
+      beforeMount={(m) => defineTheme(m, palette.hex)}
       onMount={(editor, monaco) => { mounted.current = true; setInstance({ editor, monaco }); }}
       onChange={(v) => onChange && onChange(v ?? '')}
       loading={<div className="tr-editor-loading">Loading editor…</div>}
