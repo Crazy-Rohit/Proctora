@@ -1,16 +1,18 @@
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api.js';
+import { useBranding } from '../components/BrandingContext.jsx';
 import { Badge, Spinner, useAsync } from '../components/ui.jsx';
 import { fmtDay } from '../utils/format.js';
 
 export default function Verify() {
   const { code } = useParams();
+  const brand = useBranding();
   const { loading, data, error } = useAsync(() => api.verifyCertificate(code), [code]);
   const valid = data?.valid;
   return (
     <div className="login-screen">
       <div className="login-card verify-card">
-        <img src="/logo.png" alt="HPAI" />
+        <img src={brand.logoLarge} alt={brand.org_name} />
         <h1>Certificate verification</h1>
         <p className="sub mono">{code}</p>
         {loading && <Spinner label="Checking…" />}
@@ -23,7 +25,7 @@ export default function Verify() {
           <div className="stack">
             <div><Badge tone="green">✓ Valid certificate</Badge></div>
             <h2>{data.name}</h2>
-            <p className="muted">has completed the <b>HPAI Testing Assessment</b></p>
+            <p className="muted">has completed the <b>{brand.cert_title}</b></p>
             <div className="score-big" style={{ fontSize: 46 }}>{data.score}<small>/{data.max}</small></div>
             <p className="muted small">{data.percentage}% · Issued {fmtDay(data.issued_at)}</p>
           </div>

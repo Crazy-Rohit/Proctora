@@ -1,4 +1,4 @@
-# HPAI Assessment Platform — Question Bank & Marking Scheme
+# Proctora — Question Bank & Marking Scheme
 
 > **Version 1.1 bank.** Generated from the question-bank source. This document deliberately **does not contain answers, hidden test cases or solutions**, so it is safe to share with proctors.
 

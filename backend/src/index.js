@@ -13,6 +13,7 @@ import proctorRoutes from './routes/proctor.js';
 import candidateRoutes from './routes/candidate.js';
 import sharedRoutes from './routes/shared.js';
 import { proctorInvites, publicInvites } from './routes/invites.js';
+import { publicBranding, adminBranding } from './routes/branding.js';
 
 const { version: APP_VERSION } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
@@ -32,6 +33,7 @@ app.use(compression({ level: 1, threshold: 1024 }));
 app.use(countRequests);
 // Answers can carry code / UI files (512 KB); everything else is small.
 app.use('/api/candidate/attempts', express.json({ limit: '512kb' }));
+app.use('/api/admin/branding', express.json({ limit: '600kb' })); // a PNG logo (<=300 KB) as base64
 app.use(express.json({ limit: '256kb' }));
 
 app.get('/api/health', async (req, res) => {
@@ -52,6 +54,8 @@ app.use('/api/auth/forgot-password',
   rateLimit({ ...hr, limit: 5, keyGenerator: (req) => `fp:${String(req.body?.email || '').trim().toLowerCase().slice(0, 120)}`, message: { error: 'Too many reset requests for this email. Please try again in an hour, or ask your admin.' } }));
 app.use('/api/auth/reset-password', rateLimit({ ...rl, limit: 120, message: { error: 'Too many requests. Please wait a minute.' } }));
 app.use('/api/auth', authRoutes);
+app.use('/api/branding', rateLimit({ ...rl, limit: 1200, message: { error: 'Too many requests. Please wait a minute.' } }), publicBranding);
+app.use('/api/admin/branding', adminBranding); // before adminRoutes so the 600 KB body limit above applies
 app.use('/api/admin', adminRoutes);
 // Public one-time invite links. Tokens are 192-bit random, so the limit only guards against abuse; it is per-IP and
 // generous because many candidates may share one office/lab IP address.

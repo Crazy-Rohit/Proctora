@@ -1,7 +1,7 @@
 import { fmtNum, niceTicks } from './chartUtils.js';
 
 const W = 480; const H = 290; const M = { l: 50, r: 16, t: 34, b: 44 };
-const COLORS = ['#1f6688', '#f2a93b', '#0bd37a', '#e0526a'];
+const COLORS = ['var(--blue)', '#f2a93b', 'var(--green)', '#e0526a'];
 
 /** One or more series over epochs (e.g. train vs validation loss). The lines draw themselves on mount. */
 export default function LossCurve({ title, xLabel = 'Epoch', yLabel = 'Loss', series = [] }) {

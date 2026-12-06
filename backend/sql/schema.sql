@@ -159,3 +159,21 @@ CREATE TABLE IF NOT EXISTS password_resets (
 );
 CREATE INDEX IF NOT EXISTS password_resets_status_idx ON password_resets (status, requested_at);
 CREATE INDEX IF NOT EXISTS password_resets_user_idx ON password_resets (user_id, status);
+
+-- ---------- white-label branding (single organisation per deployment) ----------
+-- One row (id = 1). NULL text/theme/logo columns mean "use the built-in HPAI defaults".
+-- RLS is enabled with no policies so Supabase's public REST API can never read it; the Express API connects as the owner and is unaffected.
+CREATE TABLE IF NOT EXISTS app_settings (
+  id smallint PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+  app_name text NULL,
+  short_name text NULL,
+  org_name text NULL,
+  cert_title text NULL,
+  theme jsonb NULL,               -- { primary, secondary, accent } as #rrggbb; the full palette is derived in the browser
+  logo bytea NULL,                -- PNG only (normalised in the browser), validated on upload
+  logo_mime text NULL,
+  logo_version int NOT NULL DEFAULT 0,
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  updated_by uuid NULL
+);
+ALTER TABLE app_settings ENABLE ROW LEVEL SECURITY;

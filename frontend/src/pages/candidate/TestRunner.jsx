@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { api, auth } from '../../api.js';
 import { loadBank, getRunnableQuestions, BANK_UPDATED_MESSAGE } from '../../bank/index.js';
 import CodeEditor from '../../components/CodeEditor.jsx';
+import { useBranding } from '../../components/BrandingContext.jsx';
 import UIQuestion from '../../runners/UIPreview.jsx';
 import {
   runQuestion, defaultResponse, isAnswered, warmUpPython, getSqlPreview, totalTests,
@@ -66,6 +67,7 @@ function toResponse(q, d) {
 const draftKey = (id) => `hpai_draft_${id}`;
 
 export default function TestRunner() {
+  const brand = useBranding();
   const { attemptId } = useParams();
   const navigate = useNavigate();
 
@@ -506,7 +508,7 @@ export default function TestRunner() {
   const watermark = useMemo(() => {
     const text = `${auth.user?.name || 'Candidate'} · ${String(attemptId || '').slice(0, 8)} · ${minute}`
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="520" height="260"><g fill="#173f59" fill-opacity="0.10" font-family="Arial, sans-serif" font-size="14" font-weight="700"><text x="10" y="150" transform="rotate(-24 260 130)">${text}</text><text x="270" y="250" transform="rotate(-24 260 130)">${text}</text></g></svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="520" height="260"><g fill="#111111" fill-opacity="0.10" font-family="Arial, sans-serif" font-size="14" font-weight="700"><text x="10" y="150" transform="rotate(-24 260 130)">${text}</text><text x="270" y="250" transform="rotate(-24 260 130)">${text}</text></g></svg>`;
     return `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
   }, [attemptId, minute]);
 
@@ -536,8 +538,8 @@ export default function TestRunner() {
     <div className="tr-root">
       <header className="tr-header">
         <div className="tr-brand">
-          <img src="/logo.png" alt="HPAI" />
-          <div><b>HPAI Assessment</b><span>{candidateName || 'Candidate'}</span></div>
+          <img src={brand.logoLarge} alt={brand.org_name} />
+          <div><b>{brand.app_name}</b><span>{candidateName || 'Candidate'}</span></div>
         </div>
         <div className="tr-header-right">
           <div className={`tr-leaves l${Math.min(leaves, MAX_SCREEN_LEAVES)}`} title="Leaving the test screen is recorded">Screen leaves: {leaves}/{MAX_SCREEN_LEAVES}</div>
@@ -750,7 +752,7 @@ export default function TestRunner() {
       {!begun && (
         <div className="tr-overlay tr-gate">
           <div className="tr-modal-card tr-center-text">
-            <img src="/logo.png" alt="HPAI" className="tr-gate-logo" />
+            <img src={brand.logoLarge} alt={brand.org_name} className="tr-gate-logo" />
             <h2>{Object.keys(cacheRef.current).length || leaves ? 'Welcome back' : 'Ready to begin?'}</h2>
             <p className="tr-muted">The test runs in fullscreen and the timer is already running. You may leave the test screen at most <b>{MAX_SCREEN_LEAVES}</b> times — the next time your test is submitted automatically. Everything is recorded for your proctor.</p>
             {leaves > 0 && <p className="tr-reason">Screen leaves so far: {leaves}/{MAX_SCREEN_LEAVES}</p>}

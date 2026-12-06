@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import { copyText, linkFor } from '../utils/people.js';
 import { downloadCSV, fmtDate } from '../utils/format.js';
+import { useBranding } from './BrandingContext.jsx';
 import { Button, Card, useToast } from './ui.jsx';
 import './links.css';
 
 const nameOf = (x) => x.name || x.label || '';
-const shareText = (x, sessionName) =>
-  `Hello${nameOf(x) ? ` ${nameOf(x)}` : ''}, here is your ONE-TIME link for the ${sessionName || 'HPAI'} assessment (Tester ID ${x.tester_id}):\n${linkFor(x.token)}\n\nIt works for a single start only — please do not share it. Open it on a laptop/desktop with Chrome or Edge.`;
-const mailHref = (x, sessionName) => `mailto:${encodeURIComponent(x.email)}?subject=${encodeURIComponent(`Your ${sessionName || 'HPAI'} assessment link`)}&body=${encodeURIComponent(shareText(x, sessionName))}`;
-const waHref = (x, sessionName) => `https://wa.me/?text=${encodeURIComponent(shareText(x, sessionName))}`;
+const shareText = (x, sessionName, short) =>
+  `Hello${nameOf(x) ? ` ${nameOf(x)}` : ''}, here is your ONE-TIME link for the ${sessionName || short} assessment (Tester ID ${x.tester_id}):\n${linkFor(x.token)}\n\nIt works for a single start only — please do not share it. Open it on a laptop/desktop with Chrome or Edge.`;
+const mailHref = (x, sessionName, short) => `mailto:${encodeURIComponent(x.email)}?subject=${encodeURIComponent(`Your ${sessionName || short} assessment link`)}&body=${encodeURIComponent(shareText(x, sessionName, short))}`;
+const waHref = (x, sessionName, short) => `https://wa.me/?text=${encodeURIComponent(shareText(x, sessionName, short))}`;
 
 /**
  * Shown ONCE right after links are created / regenerated / reissued (tokens are never retrievable again).
@@ -16,6 +17,7 @@ const waHref = (x, sessionName) => `https://wa.me/?text=${encodeURIComponent(sha
  */
 export default function LinksReady({ invites, title = 'Links ready', subtitle, sessionName, onDone, doneLabel = 'Done' }) {
   const toast = useToast();
+  const brand = useBranding();
   const [sel, setSel] = useState(() => new Set());
   const list = invites || [];
   const allSel = list.length > 0 && sel.size === list.length;
@@ -69,8 +71,8 @@ export default function LinksReady({ invites, title = 'Links ready', subtitle, s
                 <td data-label="Link"><span className="link-url" title="One-time link">{linkFor(x.token)}</span></td>
                 <td data-label="" className="right"><div className="cell-actions">
                   <Button size="sm" variant="ghost" onClick={() => copy(linkFor(x.token), `${x.tester_id} link copied`)}>Copy</Button>
-                  {x.email && <a className="btn btn-ghost btn-sm" href={mailHref(x, sessionName)}>Mail</a>}
-                  <a className="btn btn-ghost btn-sm" href={waHref(x, sessionName)} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                  {x.email && <a className="btn btn-ghost btn-sm" href={mailHref(x, sessionName, brand.short_name)}>Mail</a>}
+                  <a className="btn btn-ghost btn-sm" href={waHref(x, sessionName, brand.short_name)} target="_blank" rel="noopener noreferrer">WhatsApp</a>
                 </div></td>
               </tr>
             ))}</tbody>
@@ -82,7 +84,7 @@ export default function LinksReady({ invites, title = 'Links ready', subtitle, s
       <div className="links-print" aria-hidden="true">
         {list.map((x) => (
           <div className="print-card" key={x.id}>
-            <div className="pc-head">HPAI Assessment{sessionName ? ` — ${sessionName}` : ''}</div>
+            <div className="pc-head">{brand.app_name}{sessionName ? ` — ${sessionName}` : ''}</div>
             <div className="pc-tid">{x.tester_id}</div>
             {nameOf(x) && <div className="pc-name">{nameOf(x)}</div>}
             <div className="pc-url">{linkFor(x.token)}</div>

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { api } from '../api.js';
 import { homeFor, useAuth } from '../components/AuthContext.jsx';
+import { useBranding } from '../components/BrandingContext.jsx';
 import { Button, Field } from '../components/ui.jsx';
 import { useWake } from '../utils/wake.js';
 import { APP_VERSION_LABEL } from '../version.js';
@@ -10,6 +11,7 @@ const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function ForgotPassword() {
   const { user } = useAuth();
+  const brand = useBranding();
   const [waking, run] = useWake(); // the free server may be asleep: retry for up to ~90 s with a friendly message
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
@@ -38,7 +40,7 @@ export default function ForgotPassword() {
       <main>
         {message ? (
           <section className="login-card auth-card" aria-labelledby="fp-title">
-            <img src="/logo-192.png" alt="HPAI" width="84" height="84" decoding="async" />
+            <img src={brand.logoSmall} alt={brand.app_name} width="84" height="84" decoding="async" />
             <h1 id="fp-title">Check your email or your admin</h1>
             <div className="alert alert-success auth-msg" role="status">{message}</div>
             <div className="auth-steps">
@@ -50,11 +52,11 @@ export default function ForgotPassword() {
               </ol>
             </div>
             <p className="auth-foot"><Link className="forgot-link" to="/login">← Back to sign in</Link></p>
-            <p className="app-version app-version-login">HPAI Testing Assessment · {APP_VERSION_LABEL}</p>
+            <p className="app-version app-version-login">{brand.cert_title} · {APP_VERSION_LABEL}</p>
           </section>
         ) : (
           <form className="login-card auth-card" onSubmit={submit} noValidate aria-labelledby="fp-title">
-            <img src="/logo-192.png" alt="HPAI" width="84" height="84" decoding="async" />
+            <img src={brand.logoSmall} alt={brand.app_name} width="84" height="84" decoding="async" />
             <h1 id="fp-title">Forgot your password?</h1>
             <p className="sub">Enter your proctor email. We will send you a reset link, or ask your admin to help.</p>
             <div className="stack" style={{ textAlign: 'left' }}>
@@ -67,7 +69,7 @@ export default function ForgotPassword() {
               <p className="auth-note">This is for <b>proctors</b>. Candidates do not need a password: use the link your proctor gave you.</p>
             </div>
             <p className="auth-foot"><Link className="forgot-link" to="/login">← Back to sign in</Link></p>
-            <p className="app-version app-version-login">HPAI Testing Assessment · {APP_VERSION_LABEL}</p>
+            <p className="app-version app-version-login">{brand.cert_title} · {APP_VERSION_LABEL}</p>
           </form>
         )}
       </main>

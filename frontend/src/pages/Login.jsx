@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { homeFor, useAuth } from '../components/AuthContext.jsx';
+import { useBranding } from '../components/BrandingContext.jsx';
 import { Button, Field } from '../components/ui.jsx';
 import { useWake } from '../utils/wake.js';
 import { APP_VERSION_LABEL } from '../version.js';
 
 export default function Login() {
   const { user, login } = useAuth();
+  const brand = useBranding();
   const [waking, run] = useWake(); // free-tier server may be asleep: show a friendly message and retry for up to ~90 s
   const nav = useNavigate();
   const loc = useLocation();
@@ -37,8 +39,8 @@ export default function Login() {
       <div className="aurora" aria-hidden="true"><i /><i /><i /></div>
       <main>
       <form className="login-card" onSubmit={submit} noValidate aria-labelledby="login-title">
-        <img src="/logo-192.png" alt="HPAI" width="84" height="84" decoding="async" />
-        <h1 id="login-title">HPAI Assessment</h1>
+        <img src={brand.logoSmall} alt={brand.app_name} width="84" height="84" decoding="async" />
+        <h1 id="login-title">{brand.app_name}</h1>
         <p className="sub">Sign in to continue to your dashboard or assessment.</p>
         <div className="stack" style={{ textAlign: 'left' }}>
           <Field label="Email">
@@ -56,7 +58,7 @@ export default function Login() {
           {error && <div className="alert alert-error" role="alert">{error}</div>}
           <Button type="submit" loading={busy} style={{ width: '100%', minHeight: 48 }}>Sign in</Button>
         </div>
-        <p className="app-version app-version-login">HPAI Testing Assessment · {APP_VERSION_LABEL}</p>
+        <p className="app-version app-version-login">{brand.cert_title} · {APP_VERSION_LABEL}</p>
       </form>
       </main>
     </div>

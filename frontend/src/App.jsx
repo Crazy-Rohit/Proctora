@@ -14,6 +14,7 @@ const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard.jsx'));
 const Users = lazy(() => import('./pages/admin/Users.jsx'));
 const Questions = lazy(() => import('./pages/admin/Questions.jsx'));
 const Audit = lazy(() => import('./pages/admin/Audit.jsx'));
+const Settings = lazy(() => import('./pages/admin/Settings.jsx'));
 const ProctorDashboard = lazy(() => import('./pages/proctor/ProctorDashboard.jsx'));
 const Candidates = lazy(() => import('./pages/proctor/Candidates.jsx'));
 const Sessions = lazy(() => import('./pages/proctor/Sessions.jsx'));
@@ -49,6 +50,7 @@ export default function App() {
           <Route path="/admin/users" element={<Users />} />
           <Route path="/admin/questions" element={<Questions />} />
           <Route path="/admin/audit" element={<Audit />} />
+          <Route path="/admin/settings" element={<Settings />} />
         </Route>
 
         <Route element={<RequireRole roles={['proctor', 'admin']}><Layout /></RequireRole>}>
