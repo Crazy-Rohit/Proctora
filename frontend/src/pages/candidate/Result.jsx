@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../../api.js';
+import { useBranding } from '../../components/BrandingContext.jsx';
 import { Button, Card, CountUp, ErrorBox, ProgressBar, Spinner, prefersReducedMotion, useAsync, useToast } from '../../components/ui.jsx';
 import { fmtDate, num, pct } from '../../utils/format.js';
 
@@ -9,7 +10,7 @@ const loadPdf = () => import('../../utils/pdf.js');
 
 const RING_R = 90;
 const RING_C = 2 * Math.PI * RING_R;
-const CONFETTI_COLORS = ['#0bd37a', '#a2cfe2', '#1f6688', '#f0a23a', '#ffffff', '#65b2d1'];
+const CONFETTI_COLORS = ['var(--green)', 'var(--sky)', 'var(--blue)', '#f0a23a', '#ffffff', 'var(--b-65b2d1)']; // brand colours follow the theme
 
 /** Lightweight CSS-only confetti (transform/opacity); removed from the DOM after it finishes. */
 function Confetti() {
@@ -37,7 +38,7 @@ function ScoreRing({ score, max, percentage }) {
     <div className="score-ring" role="img" aria-label={`Score ${score} out of ${max}, ${percentage} percent`}>
       <svg viewBox="0 0 200 200" aria-hidden="true">
         <defs>
-          <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#65b2d1" /><stop offset="100%" stopColor="#0bd37a" /></linearGradient>
+          <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" style={{ stopColor: 'var(--b-65b2d1)' }} /><stop offset="100%" style={{ stopColor: 'var(--green)' }} /></linearGradient>
         </defs>
         <circle className="trk" cx="100" cy="100" r={RING_R} />
         <circle className="val" cx="100" cy="100" r={RING_R} style={{ '--circ': RING_C, '--off': RING_C * (1 - frac) }} />
@@ -53,6 +54,7 @@ function ScoreRing({ score, max, percentage }) {
 export default function Result() {
   const { attemptId } = useParams();
   const toast = useToast();
+  const brand = useBranding();
   const { loading, data: r, error, reload } = useAsync(() => api.candidate.result(attemptId), [attemptId]);
   const [busy, setBusy] = useState('');
 
@@ -61,7 +63,7 @@ export default function Result() {
 
   const run = async (kind, pick) => {
     setBusy(kind);
-    try { const mod = await loadPdf(); await mod[pick](r); } catch (e) { toast(`Could not generate the file: ${e.message}`, 'error'); } finally { setBusy(''); }
+    try { const mod = await loadPdf(); await mod[pick](r, brand); } catch (e) { toast(`Could not generate the file: ${e.message}`, 'error'); } finally { setBusy(''); }
   };
 
   if (loading) return <Spinner label="Loading your result…" />;

@@ -66,7 +66,7 @@ export default function ComplexityChart({ title, unit = 'ms', points = [], fitte
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={ariaLabel || `${title}: ${label}`} onMouseLeave={() => setHover(null)}>
         <defs>
           <linearGradient id={gid} x1="0" x2="1">
-            <stop offset="0" stopColor="#1f6688" /><stop offset="1" stopColor="#0bd37a" />
+            <stop offset="0" style={{ stopColor: 'var(--blue)' }} /><stop offset="1" style={{ stopColor: 'var(--green)' }} />
           </linearGradient>
         </defs>
         {/* grid + axes */}

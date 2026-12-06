@@ -13,7 +13,7 @@ import {
 import './wizard.css';
 
 const LABELS = { basics: 'Basics', subjects: 'Subjects', review: 'Review paper', time: 'Time', summary: 'Summary' };
-const BAR_COLORS = ['#1f6688', '#0bd37a', '#e0a21b', '#8a6fd1', '#d9576c'];
+const BAR_COLORS = ['var(--blue)', 'var(--green)', '#e0a21b', '#8a6fd1', '#d9576c'];
 
 export default function NewSession() {
   const nav = useNavigate();

@@ -1,5 +1,6 @@
 import { query, tx } from './db.js';
 import { HttpError, certCode, round2, pctOf, gradeFor, audit } from './util.js';
+import { idPrefix } from './branding.js';
 import { pickQuestions, questionById } from './catalog.js';
 
 export const GRACE_MS = 45 * 1000;
@@ -38,18 +39,19 @@ export async function createAttemptFor(client, sess, candidateId, { ip = null, u
  */
 export async function finalizeAttempt(attemptId, status = 'submitted', client = null) {
   const db = client || { query };
+  const prefix = await idPrefix(); // certificate codes carry the organisation's short name (default HPAI)
   await db.query(
     `WITH upd AS (
        UPDATE attempts SET status=$2, submitted_at=now(),
               total_score=COALESCE((SELECT round(sum(score)::numeric, 2) FROM answers WHERE attempt_id=$1), 0)
         WHERE id=$1 AND status='in_progress' RETURNING id)
      INSERT INTO certificates (attempt_id, code) SELECT id, $3 FROM upd ON CONFLICT DO NOTHING`,
-    [attemptId, status, certCode()]);
+    [attemptId, status, certCode(prefix)]);
   let { rows } = await db.query(
     'SELECT a.*, c.code AS certificate_code FROM attempts a LEFT JOIN certificates c ON c.attempt_id=a.id WHERE a.id=$1', [attemptId]);
   // a (very rare) certificate-code collision is swallowed by ON CONFLICT DO NOTHING: retry with a fresh code
   for (let i = 0; i < 4 && rows[0] && rows[0].status !== 'in_progress' && !rows[0].certificate_code; i++) {
-    await db.query('INSERT INTO certificates (attempt_id, code) VALUES ($1,$2) ON CONFLICT DO NOTHING', [attemptId, certCode()]);
+    await db.query('INSERT INTO certificates (attempt_id, code) VALUES ($1,$2) ON CONFLICT DO NOTHING', [attemptId, certCode(prefix)]);
     rows = (await db.query('SELECT a.*, c.code AS certificate_code FROM attempts a LEFT JOIN certificates c ON c.attempt_id=a.id WHERE a.id=$1', [attemptId])).rows;
   }
   return rows[0];

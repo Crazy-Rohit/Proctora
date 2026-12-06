@@ -15,10 +15,10 @@ export function randomPassword(len = 10) {
 }
 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-export function certCode() {
+export function certCode(prefix = 'HPAI') {
   let s = '';
   for (let i = 0; i < 6; i++) s += CODE_CHARS[crypto.randomInt(CODE_CHARS.length)];
-  return `HPAI-${new Date().getFullYear()}-${s}`;
+  return `${prefix}-${new Date().getFullYear()}-${s}`;
 }
 
 export const gradeFor = (pct) => (pct >= 80 ? 'Excellent' : pct >= 60 ? 'Good' : pct >= 40 ? 'Fair' : 'Needs Improvement');

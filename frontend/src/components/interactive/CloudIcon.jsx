@@ -30,7 +30,7 @@ export const CLOUD_KINDS = Object.keys(GLYPHS);
 const TINTS = {
   aws: ['#ffc15e', '#ff9900'],
   azure: ['#4fb0ff', '#0a74d1'],
-  generic: ['#2f6f94', '#173f59'],
+  generic: ['var(--b-2f6f94)', 'var(--navy)'], // the org's own brand colours (AWS/Azure/GCP keep their provider colours)
 };
 
 export default function CloudIcon({ kind = 'compute', provider = 'generic', size = 34, className = '' }) {
@@ -41,7 +41,7 @@ export default function CloudIcon({ kind = 'compute', provider = 'generic', size
   return (
     <svg className={`ix-icon ${className}`} width={size} height={size} viewBox="0 0 36 36" role="img" aria-label={`${kind} service`} focusable="false">
       <defs>
-        <linearGradient id={`t${uid}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={tint[0]} /><stop offset="1" stopColor={tint[1]} /></linearGradient>
+        <linearGradient id={`t${uid}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" style={{ stopColor: tint[0] }} /><stop offset="1" style={{ stopColor: tint[1] }} /></linearGradient>
         <linearGradient id={`g${uid}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#4285f4" /><stop offset=".35" stopColor="#ea4335" /><stop offset=".7" stopColor="#fbbc04" /><stop offset="1" stopColor="#34a853" /></linearGradient>
       </defs>
       {gcp ? (
