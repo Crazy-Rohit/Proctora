@@ -5,7 +5,7 @@ The version is shown in the app (login card and footer) and returned by `GET /ap
 
 ## Unreleased
 
-- **Docs:** the user guide is now the Proctora Admin, Proctor & Candidate guide (`extra/Proctora_Admin_Proctor_Candidate_Guide.md`),
+- **Docs:** the user guide is now the Proctora Admin, Proctor & Candidate guide (`docs/USER_GUIDE.md`),
   with a new Admin section (users, subjects, question bank, audit log, branding and theme) and a subjects overview. The old
   HPAI walkthrough video was removed from the repository.
 - **Big question bank (v1.2):** 22 new multiple-choice subjects in two groups, **Technology** (Python, JavaScript & TypeScript, Java,
