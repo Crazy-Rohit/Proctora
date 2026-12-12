@@ -156,7 +156,7 @@ Branch flow: `dev` → `itg` → `prod`. Commit messages start with the date as 
 - [CHANGELOG.md](CHANGELOG.md)
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) · [docs/CAPACITY.md](docs/CAPACITY.md)
 - [docs/QUESTION_BANK.md](docs/QUESTION_BANK.md) · [docs/INTERACTIVE_TYPES.md](docs/INTERACTIVE_TYPES.md) · [docs/BRANDING.md](docs/BRANDING.md)
-- [extra/HPAI_Proctor_Candidate_Guide.md](extra/HPAI_Proctor_Candidate_Guide.md)
+- [extra/Proctora_Admin_Proctor_Candidate_Guide.md](extra/Proctora_Admin_Proctor_Candidate_Guide.md)
 
 ## Roadmap
 
