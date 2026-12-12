@@ -6,3 +6,6 @@ dist/
 .vercel/
 *.log
 .DS_Store
+
+# Walkthrough video is shared separately, never committed
+extra/Proctora_Walkthrough_Video.html
