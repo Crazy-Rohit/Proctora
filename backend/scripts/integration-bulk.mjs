@@ -70,7 +70,7 @@ try {
   ok(s50.status === 201 && s50.data.invites.length === 50, '50 links created with the session', `${s50.status} ${s50.ms.toFixed(0)}ms`);
   const tids = new Set(s50.data.invites.map((i) => i.tester_id)); const toks = new Set(s50.data.invites.map((i) => i.token));
   ok(tids.size === 50 && toks.size === 50, 'tester ids and tokens are all unique');
-  ok(s50.data.invites.every((i) => /^HPAI-T-[A-HJ-NP-Z2-9]{6}$/.test(i.tester_id) && i.token.length >= 30), 'tester id / token format');
+  ok(s50.data.invites.every((i) => /^PROCTORA-T-[A-HJ-NP-Z2-9]{6}$/.test(i.tester_id) && i.token.length >= 30), 'tester id / token format');
   const more = await call(BASE, 'POST', `/proctor/sessions/${s50.data.id}/invites`, { token: tok, body: { count: 1 } });
   ok(more.status === 400 && /you already have 50/.test(more.data?.error || ''), 'adding to a full session -> 400 with clear message', more.data?.error);
 

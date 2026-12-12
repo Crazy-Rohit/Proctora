@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api, auth } from '../../api.js';
-import { loadBank, getRunnableQuestions, BANK_UPDATED_MESSAGE } from '../../bank/index.js';
+import { getBankVersion, getRunnableQuestions, BANK_UPDATED_MESSAGE } from '../../bank/index.js';
 import CodeEditor from '../../components/CodeEditor.jsx';
 import { useBranding } from '../../components/BrandingContext.jsx';
 import UIQuestion from '../../runners/UIPreview.jsx';
@@ -131,8 +131,7 @@ export default function TestRunner() {
       endsAtRef.current = new Date(data.attempt.ends_at).getTime();
       if (typeof data.attempt.screen_leaves === 'number') syncLeaves(data.attempt.screen_leaves); // server count wins if higher
       // Question sets live in the frontend code (lazy bank chunk); the API only returns ids + the bank version it was built against.
-      const bank = await loadBank();
-      if (data.bank_version && data.bank_version !== bank.BANK_VERSION) throw new Error(BANK_UPDATED_MESSAGE);
+      if (data.bank_version && data.bank_version !== await getBankVersion()) throw new Error(BANK_UPDATED_MESSAGE);
       // Answers (hidden tests, MCQ correct options) are sealed in the bank; the server released keys for THIS attempt's questions only.
       const qs = await getRunnableQuestions(data.question_ids || [], data.bank_keys || {});
       const answers = data.answers || {};
@@ -508,7 +507,7 @@ export default function TestRunner() {
   const watermark = useMemo(() => {
     const text = `${auth.user?.name || 'Candidate'} · ${String(attemptId || '').slice(0, 8)} · ${minute}`
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="520" height="260"><g fill="#111111" fill-opacity="0.10" font-family="Arial, sans-serif" font-size="14" font-weight="700"><text x="10" y="150" transform="rotate(-24 260 130)">${text}</text><text x="270" y="250" transform="rotate(-24 260 130)">${text}</text></g></svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="520" height="260"><g fill="#0a4273" fill-opacity="0.10" font-family="Arial, sans-serif" font-size="14" font-weight="700"><text x="10" y="150" transform="rotate(-24 260 130)">${text}</text><text x="270" y="250" transform="rotate(-24 260 130)">${text}</text></g></svg>`;
     return `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
   }, [attemptId, minute]);
 
@@ -556,7 +555,7 @@ export default function TestRunner() {
                 key={x.id}
                 className={`tr-pill ${i === active ? 'on' : ''} ${answeredMap[x.id] ? 'done' : ''}`}
                 onClick={() => goto(i)}
-                title={`${x.title} · ${x.difficulty}`}
+                title={`${x.type === 'mcq' ? `Question ${i + 1}` : x.title} · ${x.difficulty}`}
               >
                 <span className={`tr-diff ${x.difficulty}`} />{i + 1}{answeredMap[x.id] ? <i> ✓</i> : null}
               </button>
@@ -575,7 +574,8 @@ export default function TestRunner() {
             <span className="tr-chip">{q.marks} marks</span>
             <span className="tr-chip">~{q.time_mins} min</span>
           </div>
-          <h2>{q.title}</h2>
+          {/* Multiple-choice titles are topic names that can give the answer away (e.g. "Confused: imminent"), so candidates see a neutral heading. */}
+          <h2>{q.type === 'mcq' ? `Question ${active + 1}` : q.title}</h2>
           <ProblemBody q={q} preview={sqlPreviews[q.id]} />
         </section>
 
@@ -712,7 +712,7 @@ export default function TestRunner() {
             {unanswered.length ? (
               <>
                 <p className="tr-muted">You haven't attempted {unanswered.length} question{unanswered.length > 1 ? 's' : ''}:</p>
-                <ul className="tr-list">{unanswered.map(({ x, i }) => <li key={x.id}>Q{i + 1} · {x.title}</li>)}</ul>
+                <ul className="tr-list">{unanswered.map(({ x, i }) => <li key={x.id}>Q{i + 1}{x.type === 'mcq' ? '' : ` · ${x.title}`}</li>)}</ul>
               </>
             ) : <p className="tr-muted">You have attempted all questions.</p>}
             <p className="tr-muted">You cannot change your answers after submitting.</p>
@@ -833,6 +833,7 @@ function ProblemBody({ q, preview }) {
     <div className="tr-problem-body">
       {q.type === 'mcq' && cfg.scenario && <div className="tr-scenario"><b>Scenario</b><p>{cfg.scenario}</p></div>}
       <p className="tr-statement"><Rich text={q.statement} /></p>
+      {q.type === 'mcq' && cfg.code && <pre className="tr-pre tr-codeblock" tabIndex={0} aria-label="Code or data for this question">{cfg.code}</pre>}
 
       {isInteractiveType(q.type) && (
         <div className="tr-box"><h3>How to answer</h3><ul>{(HOW_TO[q.type] || []).map((t, i) => <li key={i}>{t}</li>)}</ul></div>

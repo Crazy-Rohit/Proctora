@@ -15,12 +15,15 @@ import { HEX6, clamp, contrast, ensureContrast, hexToHsl, hexToRgb, hslToHex, re
  */
 /** The palette the stylesheets were originally written against (navy / blue / green). It is the engine's reference point and a preset. */
 export const HPAI_THEME = Object.freeze({ primary: '#173f59', secondary: '#1f6688', accent: '#0bd37a' });
+/** A neutral black / grey preset (the previous default). */
+export const NEUTRAL_THEME = Object.freeze({ primary: '#111111', secondary: '#3a3a3a', accent: '#9e9e9e' });
 /**
- * What an organisation sees until the admin saves its own colours: greys and whites on dark / light black.
- *   primary = dark black, secondary = light black (charcoal), accent = mid grey.
+ * The Proctora look, picked from the logo (public/logo.png): deep navy, ocean blue and a bright cyan accent.
+ *   primary = navy #0a4273 (the logo background), secondary = ocean blue (the eye body), accent = cyan (the eye rim, slightly deepened
+ *   so it stays visible on white).
  * theme/base.css holds exactly derivePalette(DEFAULT_THEME) (`npm run gen:theme`; `npm run test:theme` fails if they drift).
  */
-export const DEFAULT_THEME = Object.freeze({ primary: '#111111', secondary: '#3a3a3a', accent: '#9e9e9e' });
+export const DEFAULT_THEME = Object.freeze({ primary: '#0a4273', secondary: '#186b96', accent: '#2bc4e6' });
 export const isHex = (v) => HEX6.test(String(v || ''));
 
 const BASE = { p: hexToHsl(HPAI_THEME.primary), s: hexToHsl(HPAI_THEME.secondary), a: hexToHsl(HPAI_THEME.accent) };
@@ -47,7 +50,7 @@ function shiftFamily(baseHex, fam, anchor) {
 }
 
 /**
- * @param {{primary:string, secondary:string, accent:string}|null} theme  null/invalid -> DEFAULT_THEME (greys / blacks)
+ * @param {{primary:string, secondary:string, accent:string}|null} theme  null/invalid -> DEFAULT_THEME (the Proctora logo colours)
  * @returns {{ isDefault:boolean, vars:Record<string,string>, hex:Record<string,string>, notes:string[], anchors:{primary:string,secondary:string,accent:string} }}
  */
 export function derivePalette(theme) {

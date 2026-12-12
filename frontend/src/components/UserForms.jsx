@@ -7,7 +7,7 @@ export function CredentialsModal({ open, onClose, creds, skipped = [], title = '
   return (
     <Modal open={open} title={title} onClose={onClose} wide
       footer={<>
-        <Button variant="ghost" disabled={!creds?.length} onClick={() => downloadCSV('hpai_credentials.csv', [{ label: 'Name', key: 'name' }, { label: 'Email', key: 'email' }, { label: 'Temporary password', key: 'password' }], creds)}>⬇ Download CSV</Button>
+        <Button variant="ghost" disabled={!creds?.length} onClick={() => downloadCSV('proctora_credentials.csv', [{ label: 'Name', key: 'name' }, { label: 'Email', key: 'email' }, { label: 'Temporary password', key: 'password' }], creds)}>⬇ Download CSV</Button>
         <Button onClick={onClose}>Done</Button>
       </>}>
       <div className="alert alert-warn" style={{ marginBottom: 12 }}>Passwords are shown only once. Download or copy them now — they cannot be retrieved later (only reset).</div>

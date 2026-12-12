@@ -3,7 +3,7 @@
 //   backend/src/catalog.generated.js           metadata only (id, subject, difficulty, title, marks, time, tags)
 // Usage: npm run build-bank   (from question-bank/)  — then commit both generated files.
 import { createHash, createHmac, createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
-import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { subjects, questions } from './questions.js';
@@ -12,6 +12,7 @@ import { coding2 } from './q_coding2.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FRONT = path.join(root, 'frontend/src/bank/questions.generated.js');
+const FRONT_DIR = path.join(root, 'frontend/src/bank/subjects'); // one lazily-loaded chunk per subject
 const BACK = path.join(root, 'backend/src/catalog.generated.js');
 
 // ---- Sealed bank: answers (hidden tests, MCQ correct options, UI check sources) are AES-256-GCM encrypted ----
@@ -89,6 +90,15 @@ function assertNoReference(v, where = 'root') {
 }
 assertNoReference(full);
 
+{
+  const seenId = new Set();
+  for (const q of full) { if (seenId.has(q.id)) throw new Error(`Duplicate question id ${q.id}`); seenId.add(q.id); }
+  for (const q of full.filter((x) => x.type === 'mcq')) {
+    const c = q.config || {};
+    if (!Array.isArray(c.options) || c.options.length < 2 || !Array.isArray(c.correct) || !c.correct.length || c.correct.some((i) => !Number.isInteger(i) || i < 0 || i >= c.options.length)) throw new Error(`Bad MCQ options/correct on ${q.id}`);
+    if (new Set(c.options.map((o) => String(o).trim().toLowerCase())).size !== c.options.length) throw new Error(`Duplicate options on ${q.id}`);
+  }
+}
 for (const q of full) {
   if (!q.id || !q.title || !q.statement) throw new Error(`Incomplete question ${q.id}`);
   if (!Number.isFinite(q.marks) || q.marks <= 0) throw new Error(`Bad marks on ${q.id}`);
@@ -159,12 +169,33 @@ const pub = full.map((q) => {
   assertNoReference(pub);
 }
 
-const frontendOut = `${header('Question bank for the browser. Statements/config/sample tests are public; hidden tests, MCQ answers and UI check sources are AES-GCM sealed (key released by the API per attempt, or to an admin who re-enters their password). No solutions.')}export const BANK_VERSION = ${JSON.stringify(BANK_VERSION)};\nexport const SUBJECTS = ${lit(subjects)};\nexport const QUESTIONS = ${lit(pub)};\n`;
-const backendOut = `${header('Metadata-only catalog for the API (no statements, tests or config).')}export const BANK_VERSION = ${JSON.stringify(BANK_VERSION)};\nexport const SUBJECTS = ${lit(subjects)};\nexport const CATALOG = ${lit(catalog)};\n`;
+// Compact JSON everywhere (the bank is thousands of questions). The browser gets a light index plus one chunk per subject, so a
+// candidate only downloads the subjects in their own test.
+const subjectsOut = subjects.map((sb) => ({ ...sb, question_count: full.filter((q) => q.subject_id === sb.id).length }));
+const bySubject = new Map(subjects.map((sb) => [sb.id, []]));
+for (const q of pub) bySubject.get(q.subject_id).push(q);
+const frontendOut = `${header('Question bank index for the browser. Questions live in subjects/<id>.generated.js (one lazy chunk per subject). Statements/config/sample tests are public; hidden tests, MCQ answers and UI check sources are AES-GCM sealed (key released by the API per attempt, or to an admin who re-enters their password). No solutions.')}export const BANK_VERSION = ${JSON.stringify(BANK_VERSION)};
+export const SUBJECTS = ${JSON.stringify(subjectsOut)};
+export const SUBJECT_CHUNKS = {
+${subjects.map((sb) => `  ${JSON.stringify(sb.id)}: () => import('./subjects/${sb.id}.generated.js'),`).join('\n')}
+};
+`;
+const backendOut = `${header('Metadata-only catalog for the API (no statements, tests or config).')}export const BANK_VERSION = ${JSON.stringify(BANK_VERSION)};
+export const SUBJECTS = ${JSON.stringify(subjectsOut)};
+export const CATALOG = ${JSON.stringify(catalog)};
+`;
 
-mkdirSync(path.dirname(FRONT), { recursive: true });
+mkdirSync(FRONT_DIR, { recursive: true });
+for (const f of readdirSync(FRONT_DIR)) if (f.endsWith('.generated.js') && !bySubject.has(f.replace('.generated.js', ''))) rmSync(path.join(FRONT_DIR, f));
+let chunkBytes = 0;
+for (const [id, list] of bySubject) {
+  const out = `${header(`Questions of subject "${id}".`)}export default ${JSON.stringify(list)};
+`;
+  chunkBytes += out.length; writeFileSync(path.join(FRONT_DIR, `${id}.generated.js`), out);
+}
 writeFileSync(FRONT, frontendOut);
 writeFileSync(BACK, backendOut);
-console.log(`bank ${BANK_VERSION}: ${full.length} questions, ${subjects.length} subjects`);
-console.log(` -> ${path.relative(root, FRONT)} (${(frontendOut.length / 1024).toFixed(0)} KB)`);
+const byGroup = {}; for (const sb of subjectsOut) byGroup[sb.group || '-'] = (byGroup[sb.group || '-'] || 0) + sb.question_count;
+console.log(`bank ${BANK_VERSION}: ${full.length} questions, ${subjects.length} subjects (${Object.entries(byGroup).map(([g, n]) => `${g}: ${n}`).join(', ')})`);
+console.log(` -> ${path.relative(root, FRONT)} + ${bySubject.size} subject chunks (${(chunkBytes / 1024).toFixed(0)} KB total)`);
 console.log(` -> ${path.relative(root, BACK)} (${(backendOut.length / 1024).toFixed(0)} KB)`);

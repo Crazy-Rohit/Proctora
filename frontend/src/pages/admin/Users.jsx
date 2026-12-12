@@ -47,6 +47,11 @@ function SubjectsModal({ open, user, subjects, onClose, onDone }) {
   const [busy, setBusy] = useState(false);
   useEffect(() => { if (open) setSel(user?.subject_ids || []); }, [open, user]);
   const toggle = (id) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+  const setGroup = (ids, on) => setSel((s) => (on ? [...new Set([...s, ...ids])] : s.filter((x) => !ids.includes(x))));
+  const groups = useMemo(() => {
+    const m = new Map(); for (const s of subjects) { const g = s.group || 'Other'; if (!m.has(g)) m.set(g, []); m.get(g).push(s); }
+    return [...m].map(([name, items]) => ({ name, items }));
+  }, [subjects]);
   const save = async () => {
     setBusy(true);
     try { await api.admin.setProctorSubjects(user.id, sel); toast('Subjects updated', 'success'); onDone(); } catch (e) { toast(e.message, 'error'); } finally { setBusy(false); }
@@ -54,9 +59,20 @@ function SubjectsModal({ open, user, subjects, onClose, onDone }) {
   return (
     <Modal open={open} title={`Subjects for ${user?.name || ''}`} onClose={onClose} footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button loading={busy} onClick={save}>Save subjects</Button></>}>
       <p className="muted small" style={{ marginBottom: 10 }}>A proctor can only build sessions from the subjects assigned here.</p>
-      <div className="picker">{subjects.map((s) => (
-        <label key={s.id}><input type="checkbox" checked={sel.includes(s.id)} onChange={() => toggle(s.id)} /> <span className="grow"><b>{s.name}</b> <span className="muted small">{s.question_count ?? 0} questions</span></span></label>
-      ))}</div>
+      <div className="picker">{groups.map((g) => {
+        const ids = g.items.map((x) => x.id); const all = ids.every((id) => sel.includes(id));
+        return (
+          <div key={g.name}>
+            <div className="picker-group">
+              <b>{g.name}</b>
+              <button type="button" className="link-btn" onClick={() => setGroup(ids, !all)}>{all ? 'Clear all' : 'Select all'}</button>
+            </div>
+            {g.items.map((s) => (
+              <label key={s.id}><input type="checkbox" checked={sel.includes(s.id)} onChange={() => toggle(s.id)} /> <span className="grow"><b>{s.name}</b> <span className="muted small">{s.question_count ?? 0} questions</span></span></label>
+            ))}
+          </div>
+        );
+      })}</div>
     </Modal>
   );
 }

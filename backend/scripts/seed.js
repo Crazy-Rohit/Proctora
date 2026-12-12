@@ -32,7 +32,7 @@ try {
     // admin password is (re)set only when the account doesn't exist yet
     const ex = await client.query('SELECT id FROM users WHERE lower(email)=lower($1)', [adminEmail]);
     if (ex.rowCount) console.log(`✓ admin exists (${adminEmail}) — password unchanged`);
-    else { await upsertUser('HPAI Admin', adminEmail, adminPass, 'admin'); console.log(`✓ admin created (${adminEmail})`); }
+    else { await upsertUser('Admin', adminEmail, adminPass, 'admin'); console.log(`✓ admin created (${adminEmail})`); }
   } else console.warn('! ADMIN_EMAIL / ADMIN_PASSWORD not set — no admin created');
 
   // Questions and subjects live in code (question-bank/ -> src/catalog.generated.js); nothing to seed for them.

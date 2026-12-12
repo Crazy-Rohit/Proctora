@@ -39,7 +39,7 @@ export async function createAttemptFor(client, sess, candidateId, { ip = null, u
  */
 export async function finalizeAttempt(attemptId, status = 'submitted', client = null) {
   const db = client || { query };
-  const prefix = await idPrefix(); // certificate codes carry the organisation's short name (default HPAI)
+  const prefix = await idPrefix(); // certificate codes carry the organisation's short name (default PROCTORA)
   await db.query(
     `WITH upd AS (
        UPDATE attempts SET status=$2, submitted_at=now(),

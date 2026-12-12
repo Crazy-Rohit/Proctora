@@ -58,7 +58,7 @@ export default function AdminDashboard() {
         </div>
       )}
       <Card title="Attempts" subtitle="Who was proctored by whom, when, and the marks obtained."
-        actions={<Button size="sm" variant="ghost" disabled={!filtered.length} onClick={() => downloadCSV('hpai_attempts.csv', attemptCsvColumns, filtered)}>⬇ Export CSV</Button>} pad={false}>
+        actions={<Button size="sm" variant="ghost" disabled={!filtered.length} onClick={() => downloadCSV('proctora_attempts.csv', attemptCsvColumns, filtered)}>⬇ Export CSV</Button>} pad={false}>
         <ErrorBox error={attempts.error} onRetry={attempts.reload} />
         {attempts.loading && !attempts.data ? <Spinner /> : (
           <DataTable columns={attemptColumns} rows={filtered} searchKeys={['candidate_name', 'candidate_email', 'proctor_name', 'session_name', 'tester_id']}

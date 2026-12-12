@@ -3,7 +3,7 @@ import { api } from '../../api.js';
 import { useBranding } from '../../components/BrandingContext.jsx';
 import { Badge, Button, Card, ConfirmDialog, Field, ProgressBar, useToast } from '../../components/ui.jsx';
 import { contrast } from '../../theme/color.js';
-import { DEFAULT_THEME, HPAI_THEME, derivePalette, isHex } from '../../theme/derive.js';
+import { DEFAULT_THEME, HPAI_THEME, NEUTRAL_THEME, derivePalette, isHex } from '../../theme/derive.js';
 import { normaliseLogo } from '../../theme/logoImage.js';
 import './settings.css';
 
@@ -21,6 +21,7 @@ const COLOR_FIELDS = [
 const PRESETS = [
   { name: 'Default', theme: DEFAULT_THEME },
   { name: 'HPAI', theme: HPAI_THEME },
+  { name: 'Neutral', theme: NEUTRAL_THEME },
   { name: 'Indigo', theme: { primary: '#1e1b4b', secondary: '#4f46e5', accent: '#22d3ee' } },
   { name: 'Crimson', theme: { primary: '#4a0d1b', secondary: '#c2264b', accent: '#f59e0b' } },
   { name: 'Forest', theme: { primary: '#0f3d2e', secondary: '#1b7f5c', accent: '#f97316' } },

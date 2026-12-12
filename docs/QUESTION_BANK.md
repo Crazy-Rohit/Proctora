@@ -1,10 +1,10 @@
 # Proctora — Question Bank & Marking Scheme
 
-> **Version 1.1 bank.** Generated from the question-bank source. This document deliberately **does not contain answers, hidden test cases or solutions**, so it is safe to share with proctors.
+> **Version 1.2 bank.** Generated from the question-bank source. This document deliberately **does not contain answers, hidden test cases or solutions**, so it is safe to share with proctors.
 
 ## 1. Bank at a glance
 
-**86 questions · 1385 marks in total · 7 subjects · 3 difficulty levels**
+**5887 questions · 56985 marks in total · 29 subjects (Technology and Aptitude) · 3 difficulty levels**
 
 | Subject | Question type | Easy | Medium | Hard | Total questions | Total marks |
 |---|---|---:|---:|---:|---:|---:|
@@ -15,11 +15,43 @@
 | AI/ML | mcq | 6 | 7 | 5 | 18 | 175 |
 | ML Workflow (Drag & Drop) | drag & drop (sequence) | 2 | 2 | 0 | 4 | 60 |
 | Cloud (AWS, Azure, GCP) | drag & drop (architecture, matching) | 4 | 4 | 0 | 8 | 120 |
-| **All** | | 34 | 34 | 18 | **86** | **1385** |
+| **Original 7 subjects** | | 34 | 34 | 18 | **86** | **1385** |
+
+**Added in v1.2 (multiple choice, one correct answer each, 2-4 minutes):**
+
+| Subject | Group | Type | Easy | Medium | Hard | Total questions | Total marks |
+|---|---|---|---:|---:|---:|---:|---:|
+| Python | Technology | mcq | 83 | 100 | 59 | 242 | 2300 |
+| JavaScript & TypeScript | Technology | mcq | 84 | 99 | 57 | 240 | 2265 |
+| Java | Technology | mcq | 70 | 92 | 58 | 220 | 2140 |
+| C & C++ | Technology | mcq | 70 | 80 | 50 | 200 | 1900 |
+| Web Development (HTML, CSS, React) | Technology | mcq | 79 | 104 | 55 | 238 | 2260 |
+| Backend & APIs | Technology | mcq | 71 | 82 | 50 | 203 | 1925 |
+| Databases & SQL Concepts | Technology | mcq | 82 | 100 | 58 | 240 | 2280 |
+| Data Structures & Algorithms (Concepts) | Technology | mcq | 90 | 104 | 66 | 260 | 2480 |
+| Operating Systems | Technology | mcq | 69 | 83 | 48 | 200 | 1895 |
+| Computer Networks | Technology | mcq | 62 | 92 | 52 | 206 | 2010 |
+| OOP & Design Patterns | Technology | mcq | 68 | 80 | 52 | 200 | 1920 |
+| System Design | Technology | mcq | 64 | 78 | 42 | 184 | 1730 |
+| DevOps, Git & Linux | Technology | mcq | 82 | 97 | 61 | 240 | 2295 |
+| Cyber Security | Technology | mcq | 58 | 75 | 45 | 178 | 1715 |
+| Data Engineering & Big Data | Technology | mcq | 63 | 73 | 45 | 181 | 1720 |
+| Data Science & Statistics | Technology | mcq | 70 | 80 | 49 | 199 | 1885 |
+| Generative AI & LLMs | Technology | mcq | 63 | 72 | 45 | 180 | 1710 |
+| Software Testing & QA | Technology | mcq | 63 | 72 | 45 | 180 | 1710 |
+| Quantitative Aptitude | Aptitude | mcq | 323 | 380 | 217 | 920 | 8670 |
+| Logical Reasoning | Aptitude | mcq | 138 | 263 | 139 | 540 | 5405 |
+| Data Interpretation | Aptitude | mcq | 72 | 106 | 72 | 250 | 2500 |
+| Verbal Ability | Aptitude | mcq | 100 | 123 | 77 | 300 | 2885 |
+| **All 29 subjects** | | | 1958 | 2469 | 1460 | **5887** | **56985** |
+
+**New in v1.2:** 22 multiple-choice subjects in two groups. **Technology** (Python, JavaScript & TypeScript, Java, C & C++, Web Development, Backend & APIs, Databases, Data Structures & Algorithms concepts, Operating Systems, Computer Networks, OOP & Design Patterns, System Design, DevOps/Git/Linux, Cyber Security, Data Engineering, Data Science & Statistics, Generative AI, Software Testing) and **Aptitude** (Quantitative Aptitude, Logical Reasoning, Data Interpretation, Verbal Ability). Marks are 5 / 10 / 15 for easy / medium / hard and every question takes about 2 / 3 / 4 minutes. Some questions show a code snippet or a data table under the statement. Aptitude questions are generated with computed answers; technology and verbal questions are hand-written and checked (code outputs were run where a runtime was available).
 
 **New in v1.1:** 20 short coding questions (10 tests each) and 12 drag-and-drop questions (4 ML Workflow + 8 Cloud). Every question added in v1.1 is designed to take **2–4 minutes**. The original 54 questions are unchanged.
 
 ### Difficulty, marks and time
+
+v1.2 multiple-choice subjects: easy 5 marks / 2 min, medium 10 marks / 3 min, hard 15 marks / 4 min.
 
 | Level | Marks (coding, SQL, NoSQL, UI, drag & drop) | Marks (AI/ML MCQ) | Target time — original questions | Target time — new questions |
 |---|---:|---:|---|---|
@@ -265,6 +297,10 @@ Drag and drop services to design a simple architecture, or match services to wha
 | 6 | Architecture builder | Medium | Serverless REST API on AWS | AWS | 20 | 4 min | 6 slots | up to 3 extra services | Design a serverless REST API: entry point, code, NoSQL table, queue for slow work and monitoring. |
 | 7 | Architecture builder | Medium | Event data pipeline on GCP | Google Cloud | 20 | 4 min | 6 slots | up to 4 extra services | Build an event analytics pipeline: ingestion, stream processing, raw storage, warehouse and dashboards. |
 | 8 | Matching | Medium | Same job, different cloud | AWS | 20 | 4 min | 6 chips | 2 extra descriptions | Match AWS services to their closest equivalents on Azure and Google Cloud. |
+
+### 4.8 Technology and Aptitude multiple-choice subjects (v1.2)
+
+The 22 subjects in the table above are not listed one by one. Each question has four options and one correct answer, options are shuffled, the answers are sealed like every other answer in the bank, and candidates see the question as "Question N" (topic names are hidden because they can hint at the answer). Add or edit questions in `question-bank/tech/` and `question-bank/apt/` (see `question-bank/README.md`).
 
 ## 5. Sample papers (for planning)
 
