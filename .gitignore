@@ -9,3 +9,4 @@ dist/
 
 # Walkthrough video is shared separately, never committed
 extra/Proctora_Walkthrough_Video.html
+extra/*.mp4
