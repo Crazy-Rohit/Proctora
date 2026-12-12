@@ -57,8 +57,7 @@ sessions, attempts, scores, proctoring events, audit trail and branding.
 | `frontend/` | React + Vite app (Monaco, Pyodide, sql.js, mingo, jsPDF) |
 | `backend/` | Express API, SQL schema, migration / seed scripts, integration tests |
 | `question-bank/` | Source of truth for all questions; builds the frontend bank and backend catalog |
-| `docs/` | Architecture, deployment, capacity, question bank, interactive types, branding |
-| `extra/` | User guide (Markdown) and walkthrough video |
+| `docs/` | User guide, architecture, deployment, capacity, question bank, interactive types, branding |
 | `legacy/` | The original single-page prototype |
 | `render.yaml`, `vercel.json` | Deployment blueprints |
 
@@ -156,7 +155,7 @@ Branch flow: `dev` → `itg` → `prod`. Commit messages start with the date as 
 - [CHANGELOG.md](CHANGELOG.md)
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) · [docs/CAPACITY.md](docs/CAPACITY.md)
 - [docs/QUESTION_BANK.md](docs/QUESTION_BANK.md) · [docs/INTERACTIVE_TYPES.md](docs/INTERACTIVE_TYPES.md) · [docs/BRANDING.md](docs/BRANDING.md)
-- [extra/Proctora_Admin_Proctor_Candidate_Guide.md](extra/Proctora_Admin_Proctor_Candidate_Guide.md)
+- [docs/USER_GUIDE.md](docs/USER_GUIDE.md) (admin, proctor and candidate guide)
 
 ## Roadmap
 
