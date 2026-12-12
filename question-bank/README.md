@@ -12,7 +12,12 @@ question-bank/
   q_cloud.js           Cloud `architecture` + `match` drag & drop questions (subject `cloud`)
   interactive.js       generator helpers for the drag & drop types (opaque ids, deterministic shuffle, scoring units, authoring checks)
   fixtures/            dev-only fixtures for the validators (never shipped)
-  questions.js         combines everything, assigns stable ids + subject slugs
+  mcq_rows.mjs         compact multiple-choice row format: validateRows() + toQuestions() (marks 5/10/15, 2/3/4 min, options shuffled deterministically)
+  tech/                hand-authored technology + verbal rows: <subject>_<n>.mjs, each `export default [ [difficulty, title, statement, [4 options], correctIndex, [tags], code?], ... ]`
+  apt/                 aptitude generators with COMPUTED answers: quant.mjs, logical.mjs (syllogisms and seating are brute-force proven), di.mjs (+ util.mjs)
+  validate_rows.mjs    `node validate_rows.mjs tech/python_*.mjs` checks one author's files (format, duplicates). length_bias.mjs flags answer-length bias
+  validate_bulk.js     bank-wide checks for the bulk subjects (also run by `npm run validate`)
+  questions.js         the subject registry (with `group`: Technology / Aptitude), loads tech/ + apt/ rows, assigns stable ids + subject slugs
   validate*.js         runs every reference solution against its tests (sql.js, mingo, optional jsdom); validate_interactive.js covers the drag & drop types
   test_*.js            unit tests (interactive marking + authoring checks)
   build.js             writes the two generated catalog files (below)
@@ -29,8 +34,15 @@ npm run build-bank     # writes frontend/src/bank/questions.generated.js and bac
 ```
 Commit both generated files and deploy the **frontend and backend together** (they share `BANK_VERSION`).
 
+## Adding multiple-choice questions
+1. Technology / verbal: add rows to `tech/<subject>_<n>.mjs` (the file name prefix is the subject id; see `tech/_BRIEF.md` and `tech/_example.mjs`). Run `node validate_rows.mjs tech/<subject>_*.mjs` (must print OK) and `node length_bias.mjs tech/<subject>_*.mjs` (the correct option should not be the longest one more than about a third of the time).
+2. Aptitude: edit the templates in `apt/*.mjs` (answers are computed, never typed). `APT_DEBUG=1` prints template errors.
+3. A new subject: add it to `subjects` in `questions.js` (with a `group`), then `npm run validate`, `npm run build-bank`.
+Duplicate statements (also across subjects) are dropped automatically; `BANK_VERBOSE=1 npm run build-bank` lists them.
+Output: `build.js` writes a light index plus one lazy chunk per subject (`frontend/src/bank/subjects/<id>.generated.js`), so a candidate only downloads the subjects in their own test.
+
 ## Ids and subjects
-- Subject slugs: `dsa` (Programming (DSA)), `sql`, `nosql`, `ui` (Quick Dev), `aiml`, `mlflow` (ML Workflow, drag & drop), `cloud` (Cloud: AWS / Azure / GCP, drag & drop).
+- Subjects are grouped **Technology** and **Aptitude** (`group` in `questions.js`). Original slugs: `dsa` (Programming (DSA)), `sql`, `nosql`, `ui` (Quick Dev), `aiml`, `mlflow` (ML Workflow, drag & drop), `cloud` (Cloud: AWS / Azure / GCP, drag & drop). Multiple-choice slugs: technology `python`, `javascript`, `java`, `cpp`, `webdev`, `backend`, `dbms`, `dsatheory`, `os`, `networks`, `oop`, `sysdesign`, `devops`, `security`, `dataeng`, `datasci`, `genai`, `testing`; aptitude `quant`, `logical`, `datainterp`, `verbal`.
 - After adding subjects, grant them to existing proctors once the new backend is live: `npm run grant-new-subjects -- --apply` in `backend/` (dry-run without `--apply`).
 - Question id = `<subject>-<difficulty>-<slug(title)>`, e.g. `dsa-easy-reverse-the-words`. Ids are what attempts reference. Don't rename titles of live questions.
 

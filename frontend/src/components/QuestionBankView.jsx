@@ -26,6 +26,7 @@ export function QuestionPreview({ q, full }) {
         <span className="muted small">{q.marks} marks · {q.time_mins} min{q.type === 'mcq' ? '' : isInteractiveType(q.type) ? ` · ${unitsLabel(q)}` : ` · ${q.test_count || 0} tests (${hiddenCount} hidden)`} · id <code>{q.id}</code></span>
       </div>
       <p style={{ whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>{q.statement}</p>
+      {q.config?.code && !isInteractiveType(q.type) && <pre className="pre">{q.config.code}</pre>}
       {q.config?.scenario && !isInteractiveType(q.type) && <div className="alert alert-info" style={{ whiteSpace: 'pre-wrap' }}>{q.config.scenario}</div>}
       {isInteractiveType(q.type) && (
         <Suspense fallback={<Spinner />}>
@@ -66,9 +67,13 @@ export function QuestionPreview({ q, full }) {
  */
 export default function QuestionBankView({ admin = false }) {
   const toast = useToast();
-  const bank = useAsync(() => loadBank(), []);
-  const subjects = useAsync(() => (admin ? Promise.resolve(null) : api.subjects()), [admin]);
   const [flt, setFlt] = useState({ subject_id: '', type: '', difficulty: '' });
+  // Questions are loaded per subject (lazy chunks): picking a subject only downloads that one; "All subjects" loads them all.
+  const subjects = useAsync(() => (admin ? Promise.resolve(null) : api.subjects()), [admin]);
+  const bank = useAsync(() => {
+    if (flt.subject_id) return loadBank([flt.subject_id]);
+    return loadBank(admin ? undefined : (subjects.data || []).map((x) => x.id)); // proctors: only their assigned subjects
+  }, [flt.subject_id, admin, subjects.data]);
   const [preview, setPreview] = useState(null);
   const [revealed, setRevealed] = useState(null); // Map(id -> full question) | null
   const [codeOpen, setCodeOpen] = useState(false);
@@ -85,7 +90,8 @@ export default function QuestionBankView({ admin = false }) {
     setBusy(true); setCodeErr('');
     try {
       const { keys } = await api.admin.bankKeys(code);
-      const map = await unsealAll(keys);
+      const shown = new Set(all.map((q) => q.id)); // only unlock what is loaded on screen
+      const map = await unsealAll(Object.fromEntries(Object.entries(keys || {}).filter(([id]) => shown.has(id))));
       setRevealed(map); setCodeOpen(false); setCode('');
       clearTimeout(timer.current);
       timer.current = setTimeout(() => { setRevealed(null); toast('Answers hidden again (10 minutes elapsed)', 'info'); }, REVEAL_MS);
@@ -138,7 +144,8 @@ export default function QuestionBankView({ admin = false }) {
           <DataTable columns={cols} rows={rows} searchKeys={['title', 'subject_name', 'type', 'id']} onRowClick={setPreview}
             empty={{ title: 'No questions match', hint: admin ? 'Adjust the filters.' : 'Adjust the filters, or ask the admin to assign subjects to you.' }}
             toolbar={<div className="filters">
-              <select className="input" value={flt.subject_id} onChange={(e) => setFlt({ ...flt, subject_id: e.target.value })} aria-label="Subject"><option value="">All subjects</option>{subs.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
+              <select className="input" value={flt.subject_id} onChange={(e) => setFlt({ ...flt, subject_id: e.target.value })} aria-label="Subject"><option value="">All subjects</option>{[...new Set(subs.map((s) => s.group || 'Other'))].map((g) => (
+                <optgroup key={g} label={g}>{subs.filter((s) => (s.group || 'Other') === g).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</optgroup>))}</select>
               <select className="input" value={flt.type} onChange={(e) => setFlt({ ...flt, type: e.target.value })} aria-label="Type"><option value="">All types</option>{TYPES.map((t) => <option key={t}>{t}</option>)}</select>
               <select className="input" value={flt.difficulty} onChange={(e) => setFlt({ ...flt, difficulty: e.target.value })} aria-label="Difficulty"><option value="">All levels</option>{DIFFS.map((t) => <option key={t}>{t}</option>)}</select>
             </div>} />

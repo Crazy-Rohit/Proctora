@@ -5,12 +5,23 @@ The version is shown in the app (login card and footer) and returned by `GET /ap
 
 ## Unreleased
 
+- **Big question bank (v1.2):** 22 new multiple-choice subjects in two groups, **Technology** (Python, JavaScript & TypeScript, Java,
+  C & C++, web development, backend & APIs, databases, DSA concepts, operating systems, networks, OOP & design patterns,
+  system design, DevOps/Git/Linux, cyber security, data engineering, data science, generative AI, software testing) and
+  **Aptitude** (quantitative, logical reasoning, data interpretation, verbal). The bank now holds more than 5,800 questions at
+  three levels (5 / 10 / 15 marks, about 2 / 3 / 4 minutes each). Aptitude questions are generated with computed answers
+  (syllogisms and seating puzzles are solved by search); technology and verbal ones are hand-written. Questions can show a
+  code snippet or a data table. Candidates see MCQs as "Question N" (topic names could hint at the answer). Subject lists
+  (new-session wizard, proctor subjects, question bank) are grouped Technology / Aptitude. The bank is split into one lazy
+  chunk per subject, so a test only downloads its own subjects. Run `npm run grant-new-subjects -- --apply` in `backend/`
+  after the new backend is live to give existing proctors the new subjects. Authoring guide: `question-bank/README.md`.
 - **White-label branding:** the admin can set the **app name, logo and colour theme** in **Admin -> Settings**. Stored in
   Supabase (`app_settings`, logo kept in the database), applied to every page (also before login), the code editor,
   charts, PDFs/certificates, tester IDs and reset e-mails. Colour pickers + presets, a live preview, and **colours
-  suggested automatically from the uploaded logo**. One deployment = one organisation. **The default look is now neutral:
-  greys and whites on dark / light black** (the previous navy / blue / green look is kept as the **HPAI** preset in
-  Settings). The default logo is now a neutral black / grey check-mark tile instead of the coloured mascot. See `docs/BRANDING.md`. `npm run gen:theme` regenerates `theme/base.css` after a change to the default.
+  suggested automatically from the uploaded logo**. One deployment = one organisation. **The product is now called Proctora:**
+  default name, certificate title and ID prefix (`PROCTORA-T-…`) are Proctora, the default logo is the Proctora eye
+  (`frontend/public/logo.png`) and the default colours are picked from it (navy, ocean blue, cyan). The previous navy / blue /
+  green look stays available as the **HPAI** preset and a black / grey one as **Neutral** in Settings. See `docs/BRANDING.md`. `npm run gen:theme` regenerates `theme/base.css` after a change to the default.
   Run `npm run migrate` once (adds the `app_settings` table; no new environment variables).
 - **Fix:** reissuing an unused *resume* link no longer turns it into a start link (which failed with a server error when
   redeemed); it stays a resume link, and an old start link for a tester who already started now returns a clear message.

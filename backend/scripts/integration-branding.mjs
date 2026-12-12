@@ -35,7 +35,7 @@ const call = (m, p, body, u) => fetch(base + p, { method: m, headers: u ? H(u) :
 
 try {
   let r = await call('GET', '/api/branding'); let j = await r.json();
-  ok(r.status === 200 && j.app_name === 'HPAI Assessment' && j.theme === null && j.logo_url === null && j.customised === false, 'public GET returns HPAI defaults when nothing is set');
+  ok(r.status === 200 && j.app_name === 'Proctora' && j.theme === null && j.logo_url === null && j.customised === false, 'public GET returns the Proctora defaults when nothing is set');
   ok(/must-revalidate/.test(r.headers.get('cache-control') || '') && !!r.headers.get('etag'), 'public GET always revalidates via ETag (a saved change is never hidden by a stale cache)');
   const tag = r.headers.get('etag');
   r = await fetch(base + '/api/branding', { headers: { 'If-None-Match': tag } });
@@ -81,8 +81,8 @@ try {
   ok(await idPrefix() === 'ABC', 'id prefix keeps only letters and digits');
 
   r = await call('POST', '/api/admin/branding/reset', {}, admin); j = await r.json();
-  ok(r.status === 200 && j.app_name === 'HPAI Assessment' && j.theme === null && j.logo_url === null && j.customised === false, 'reset restores the HPAI defaults');
-  ok(await idPrefix() === 'HPAI' && /^HPAI-T-/.test(makeTesterId(await idPrefix())), 'default id prefix is HPAI again');
+  ok(r.status === 200 && j.app_name === 'Proctora' && j.theme === null && j.logo_url === null && j.customised === false, 'reset restores the Proctora defaults');
+  ok(await idPrefix() === 'PROCTORA' && /^PROCTORA-T-/.test(makeTesterId(await idPrefix())), 'default id prefix is PROCTORA again');
   const a = (await query("SELECT action, meta FROM audit_logs WHERE actor_id=$1 AND action LIKE 'branding.%' ORDER BY id", [admin.id])).rows;
   ok(a.some((x) => x.action === 'branding.update') && a.some((x) => x.action === 'branding.reset'), 'changes are audit-logged');
   ok(!JSON.stringify(a).includes('iVBOR'), 'audit log never contains image data');

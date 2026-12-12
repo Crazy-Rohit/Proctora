@@ -1,12 +1,12 @@
 import { query } from './db.js';
 import { HttpError } from './util.js';
 
-/** Built-in defaults = the original HPAI identity. A NULL column in app_settings falls back to these. */
+/** Built-in defaults = the Proctora identity. A NULL column in app_settings falls back to these. */
 export const BRANDING_DEFAULTS = Object.freeze({
-  app_name: 'HPAI Assessment',
-  short_name: 'HPAI',
-  org_name: 'Healthplans.ai',
-  cert_title: 'HPAI Testing Assessment',
+  app_name: 'Proctora',
+  short_name: 'PROCTORA',
+  org_name: 'Proctora',
+  cert_title: 'Online Assessment',
 });
 
 export const LOGO_MAX_BYTES = 300 * 1024;
@@ -53,7 +53,7 @@ export function parseLogo(dataUrl) {
 /** Prefix for generated ids (tester ids, certificate codes): the short name, upper-case letters/digits only. Default 'HPAI'. */
 export async function idPrefix() {
   const b = await loadBranding();
-  return String(b.short_name || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) || 'HPAI';
+  return String(b.short_name || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) || 'PROCTORA';
 }
 
 let cached = null; // one tiny row; refreshed on every write and at most every 30 s otherwise

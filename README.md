@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/assets/proctora-logo.png" alt="Proctora" width="220"></p>
+
 # Proctora
 
 **A platform to take proper tests of your candidates, set up exactly the way you want.**
@@ -30,7 +32,7 @@ for any subject you want, and choose your own theme (name, logo and colours) fro
 - **Results.** Candidates get marks, a result PDF and a certificate with a verifiable code and a public verify page.
 - **White-label branding.** App name, short name, issuer name, certificate title, logo and a three-colour theme, stored in the database.
   Upload a logo and the theme is suggested automatically. Applies to every page, PDFs, certificates, tester IDs and reset e-mails.
-  Default look is neutral black / grey / white.
+  The default look (navy, ocean blue and cyan) is picked from the Proctora logo.
 - **Sealed answers.** Hidden tests and MCQ answers ship encrypted in the frontend bundle; keys are released by the API only to authorised users.
 - **Operations.** Audit log, rate limiting, helmet / CORS hardening, forgot-password for proctors (admin-assisted or Resend e-mail),
   capacity limits per session and a load-test script.
