@@ -26,7 +26,7 @@ Admin Settings ──PUT /api/admin/branding──► app_settings (1 row, Supab
                                                                           derivePalette(theme) -> CSS variables on <html>
 ```
 
-- **Storage:** table `app_settings` (single row, `id = 1`). `NULL` columns mean "built-in HPAI defaults". The logo is a
+- **Storage:** table `app_settings` (single row, `id = 1`). `NULL` columns mean "built-in Proctora defaults" (name `Proctora`, short name `PROCTORA`, issuer `Proctora`, title `Online Assessment`). The logo is a
   PNG stored as `bytea` (max 300 KB, 1024 px) and served from `GET /api/branding/logo?v=<logo_version>` with an
   immutable cache and `Cross-Origin-Resource-Policy: cross-origin` (the frontend is on another origin). Row-level
   security is enabled with no policies, so Supabase's public REST API cannot read it.
@@ -45,8 +45,9 @@ The admin chooses only three colours. Every other shade (about 120 tints, border
 
 - `baseColors.js` lists every brand-coloured literal the stylesheets used, with its family (`p` dark brand, `s` mid/light
   brand, `a` accent). These are the engine's reference points (the original HPAI palette, `HPAI_THEME`).
-- **Default look** (`DEFAULT_THEME`, nothing saved): primary dark black `#111111`, secondary light black `#3a3a3a`, accent grey
-  `#9e9e9e`; every tint is a pure grey / white. `theme/base.css` holds exactly `derivePalette(DEFAULT_THEME)` so the very
+- **Default look** (`DEFAULT_THEME`, nothing saved) is picked from the Proctora logo: primary navy `#0a4273` (the logo background),
+  secondary ocean blue `#186b96` (the eye body), accent cyan `#2bc4e6` (the eye rim, slightly deepened so it stays visible on white).
+  Other presets: `HPAI_THEME` (the original navy / blue / green, also the engine's reference) and `NEUTRAL_THEME` (black / grey). `theme/base.css` holds exactly `derivePalette(DEFAULT_THEME)` so the very
   first paint (no JavaScript) already has it. Change the default -> edit `DEFAULT_THEME` -> `npm --prefix frontend run gen:theme`
   (`test:theme` fails when `base.css` drifts).
 - `derivePalette()` moves each original colour onto the organisation's hue and saturation **while keeping its
@@ -72,7 +73,7 @@ The admin chooses only three colours. Every other shade (about 120 tints, border
 | Command | Covers |
 |---|---|
 | `npm --prefix backend run test:branding` | API: public read + ETag, admin-only writes, validation (colours, text, SVG/fake PNG/oversize logo), versioned logo, id prefixes, audit, reset |
-| `npm --prefix frontend run test:theme` | HPAI preset = original palette exactly; default theme is pure grey and `base.css` matches it; contrast for awkward themes; logo colour suggestion |
+| `npm --prefix frontend run test:theme` | HPAI preset = original palette exactly; Neutral preset is pure grey; the default theme is readable and `base.css` matches it; contrast for awkward themes; logo colour suggestion |
 | `npm --prefix frontend run check:theme` | no hard-coded brand colours in the CSS |
 
 ## Deploying
@@ -87,4 +88,4 @@ The admin chooses only three colours. Every other shade (about 120 tints, border
 - One organisation per deployment (no multi-tenant switching). A multi-tenant version would need an `org_id` on every table.
 - The generated certificate / tester-ID prefix applies to **new** ids only; existing ones keep their prefix.
 - The walkthrough video and the written guide still show the old HPAI look.
-- The default **logo** is a neutral black / grey check-mark tile (`frontend/public/logo.png` 512 px, `logo-192.png`; source `logo-default.svg`). It is a placeholder until an organisation uploads its own in Settings; replace those PNGs to change the pre-login icon too.
+- The default **logo** is the Proctora eye (`frontend/public/logo.png` 512 px and `logo-192.png`, cropped from the full logo with the wordmark in `docs/assets/proctora-logo.png`). An organisation can upload its own in Settings; replace those PNGs to change the pre-login icon too.

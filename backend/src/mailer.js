@@ -14,16 +14,16 @@ export async function sendResetEmail({ to, name, link, minutes }) {
   const base = String(process.env.RESEND_API_URL || 'https://api.resend.com').replace(/\/+$/, '');
   const brand = await loadBranding();
   const subject = `Reset your ${brand.app_name} password`;
-  const accent = /^#[0-9a-f]{6}$/i.test(brand.theme?.primary || '') ? brand.theme.primary : '#111111'; // organisation's primary colour (default: black)
+  const accent = /^#[0-9a-f]{6}$/i.test(brand.theme?.primary || '') ? brand.theme.primary : '#0a4273'; // organisation's primary colour (default: the Proctora navy)
   const text = `Hello ${name || ''},\n\nUse this link to set a new password (valid for ${minutes} minutes, one use only):\n${link}\n\nIf you did not ask for this, you can ignore this email — your password stays the same.\n\n${brand.app_name} Platform`;
-  const html = `<div style="font-family:Arial,sans-serif;color:#2e2e2e;line-height:1.5">
+  const html = `<div style="font-family:Arial,sans-serif;color:#112d4a;line-height:1.5">
 <h2 style="color:${accent};margin:0 0 12px">Reset your password</h2>
 <p>Hello ${esc(name || '')},</p>
 <p>Use the button below to set a new password. The link works <b>once</b> and expires in <b>${minutes} minutes</b>.</p>
 <p><a href="${esc(link)}" style="display:inline-block;background:${accent};color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:700">Set a new password</a></p>
-<p style="color:#6a6a6a;font-size:13px">If the button does not work, copy this address into your browser:<br>${esc(link)}</p>
-<p style="color:#6a6a6a;font-size:13px">If you did not ask for this, ignore this email — your password stays the same.</p>
-<p style="color:#6a6a6a;font-size:12px">${esc(brand.app_name)} Platform · ${esc(brand.org_name)}</p></div>`;
+<p style="color:#537081;font-size:13px">If the button does not work, copy this address into your browser:<br>${esc(link)}</p>
+<p style="color:#537081;font-size:13px">If you did not ask for this, ignore this email — your password stays the same.</p>
+<p style="color:#537081;font-size:12px">${esc(brand.app_name)}${brand.org_name && brand.org_name !== brand.app_name ? ` · ${esc(brand.org_name)}` : ''}</p></div>`;
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 10_000);
   try {

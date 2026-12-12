@@ -1,12 +1,12 @@
 import { useMemo } from 'react';
-import { loadBank } from '../bank/index.js';
+import { loadBank, subjectOfId } from '../bank/index.js';
 import { Badge, Card, useAsync } from './ui.jsx';
 
 /** Lists the fixed paper (and random fill) of a session. Public fields only — no answers. */
 export default function SessionPaper({ session }) {
   const fixedIds = session.fixed_question_ids || [];
   const cfg = (session.subject_config || []).filter((c) => (c.easy || 0) + (c.medium || 0) + (c.hard || 0) > 0);
-  const bank = useAsync(() => (fixedIds.length ? loadBank() : Promise.resolve(null)), [fixedIds.join('|')]);
+  const bank = useAsync(() => (fixedIds.length ? loadBank(fixedIds.map(subjectOfId)) : Promise.resolve(null)), [fixedIds.join('|')]);
   const byId = useMemo(() => new Map((bank.data?.QUESTIONS || []).map((q) => [q.id, q])), [bank.data]);
   const subjectName = useMemo(() => new Map((bank.data?.SUBJECTS || []).map((s) => [s.id, s.name])), [bank.data]);
   if (!fixedIds.length && !cfg.length) return null;

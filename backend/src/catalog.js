@@ -22,12 +22,12 @@ for (const q of CATALOG) {
 }
 export const countBucket = (subjectId, difficulty) => buckets.get(`${subjectId}|${difficulty}`)?.length || 0;
 
-/** [{id,name,description,question_count,by_difficulty}] — optionally limited to allowedIds (array/Set of subject ids). */
+/** [{id,name,description,group,question_count,by_difficulty}] — optionally limited to allowedIds (array/Set of subject ids). */
 export function listSubjectsWithCounts(allowedIds) {
   const allowed = allowedIds ? new Set(allowedIds) : null;
   return SUBJECTS.filter((s) => !allowed || allowed.has(s.id)).map((s) => {
     const by = { easy: countBucket(s.id, 'easy'), medium: countBucket(s.id, 'medium'), hard: countBucket(s.id, 'hard') };
-    return { id: s.id, name: s.name, description: s.description, question_count: by.easy + by.medium + by.hard, by_difficulty: by };
+    return { id: s.id, name: s.name, description: s.description, group: s.group || 'Other', question_count: by.easy + by.medium + by.hard, by_difficulty: by };
   });
 }
 

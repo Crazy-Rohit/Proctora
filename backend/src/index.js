@@ -111,7 +111,7 @@ function installProcessGuards(server) {
 
 const port = process.env.PORT || 4000;
 if (!process.env.VITEST) {
-  const server = app.listen(port, () => console.log(`HPAI API listening on :${port}`));
+  const server = app.listen(port, () => console.log(`Proctora API listening on :${port}`));
   // Node closes idle keep-alive sockets after 5 s by default. A browser that reuses such a socket for a POST gets
   // ERR_CONNECTION_RESET (and proxies such as Render's answer 502). Keep sockets open longer than any proxy idle timeout.
   server.keepAliveTimeout = 65_000;

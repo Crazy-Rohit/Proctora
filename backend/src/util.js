@@ -15,7 +15,7 @@ export function randomPassword(len = 10) {
 }
 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-export function certCode(prefix = 'HPAI') {
+export function certCode(prefix = 'PROCTORA') {
   let s = '';
   for (let i = 0; i < 6; i++) s += CODE_CHARS[crypto.randomInt(CODE_CHARS.length)];
   return `${prefix}-${new Date().getFullYear()}-${s}`;

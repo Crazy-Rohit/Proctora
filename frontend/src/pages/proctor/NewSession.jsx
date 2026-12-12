@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../../api.js';
 import { Badge, Button, Card, ConfirmDialog, EmptyState, ErrorBox, Field, Spinner, useAsync, useToast } from '../../components/ui.jsx';
@@ -60,7 +60,7 @@ export default function NewSession() {
 
   // The bank chunk is fetched only once the proctor reaches the Subjects step.
   const needBank = stepKey !== 'basics';
-  const bankQ = useAsync(() => (needBank ? loadBank() : Promise.resolve(null)), [needBank]);
+  const bankQ = useAsync(() => (needBank ? loadBank(subjectOrder) : Promise.resolve(null)), [needBank, subjectOrder]);
   const allowedIds = useMemo(() => new Set(subjectOrder), [subjectOrder]);
   const bankList = useMemo(() => (bankQ.data?.QUESTIONS || []).filter((x) => allowedIds.has(x.subject_id)), [bankQ.data, allowedIds]);
   const byId = useMemo(() => new Map(bankList.map((x) => [x.id, x])), [bankList]);
@@ -246,8 +246,10 @@ export default function NewSession() {
                   </div>
                   <div className="wiz-counts" role="group" aria-label="Question counts per subject">
                     <div className="bucket" style={{ borderBottom: '1px solid var(--line)' }}><span /><span className="bucket-col">Easy</span><span className="bucket-col">Medium</span><span className="bucket-col">Hard</span></div>
-                    {subjects.map((s) => (
-                      <div className="bucket" key={s.id}>
+                    {subjects.map((s, si) => (
+                      <Fragment key={s.id}>
+                      {(si === 0 || (subjects[si - 1].group || 'Other') !== (s.group || 'Other')) && <div className="bucket-group">{s.group || 'Other'}</div>}
+                      <div className="bucket">
                         <div><strong>{s.name}</strong><div className="muted small">{s.question_count ?? 0} questions in bank</div></div>
                         {LEVELS.map((l) => {
                           const max = availability(buckets, s.id, l);
@@ -259,6 +261,7 @@ export default function NewSession() {
                           );
                         })}
                       </div>
+                      </Fragment>
                     ))}
                   </div>
                   <div className="alert alert-info" role="status">

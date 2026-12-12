@@ -10,7 +10,7 @@ export const maxCandidates = () => {
 };
 
 const TESTER_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O/1/I
-export const makeTesterId = (prefix = 'HPAI') => {
+export const makeTesterId = (prefix = 'PROCTORA') => {
   let s = '';
   for (let i = 0; i < 6; i++) s += TESTER_CHARS[crypto.randomInt(TESTER_CHARS.length)];
   return `${prefix}-T-${s}`;
@@ -87,7 +87,7 @@ export async function assertCapacity(client, sessionId, adding) {
  * people: [{name,email}] -> [{id,tester_id,label,name,email,token,expires_at}] in the same order.
  */
 export async function createInvitesBulk(client, { sessionId, proctorId, people, expiresAt, nameLocked = false }) {
-  const prefix = await idPrefix(); // tester ids carry the organisation's short name (default HPAI)
+  const prefix = await idPrefix(); // tester ids carry the organisation's short name (default PROCTORA)
   const out = new Array(people.length);
   let pending = people.map((p, i) => ({ i, p }));
   for (let round = 0; round < 6 && pending.length; round++) {

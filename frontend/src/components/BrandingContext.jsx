@@ -10,10 +10,10 @@ import { derivePalette } from '../theme/derive.js';
  * index.html before the first paint; this provider then refreshes it from the API in the background.
  */
 export const DEFAULT_BRANDING = Object.freeze({
-  app_name: 'HPAI Assessment',
-  short_name: 'HPAI',
-  org_name: 'Healthplans.ai',
-  cert_title: 'HPAI Testing Assessment',
+  app_name: 'Proctora',
+  short_name: 'PROCTORA',
+  org_name: 'Proctora',
+  cert_title: 'Online Assessment',
   theme: null,
   logo_url: null,
   customised: false,

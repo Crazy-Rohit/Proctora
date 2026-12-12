@@ -1,6 +1,6 @@
 // Unit checks for the white-label theme engine (no browser needed). Run: `npm run test:theme`
 import fs from 'node:fs';
-import { derivePalette, DEFAULT_THEME, HPAI_THEME } from '../src/theme/derive.js';
+import { derivePalette, DEFAULT_THEME, HPAI_THEME, NEUTRAL_THEME } from '../src/theme/derive.js';
 import { BASE_HEX, BASE_RGB } from '../src/theme/baseColors.js';
 import { contrast, hexToHsl, hexToRgb, rgbToHex } from '../src/theme/color.js';
 import { extractClusters, suggestTheme, GREY_FALLBACK } from '../src/theme/logoColors.js';
@@ -18,8 +18,11 @@ ok(!d.isDefault && d.notes.length === 0, 'HPAI preset is a normal theme without 
 ok(def.isDefault && def.notes.length === 0, 'default theme is flagged default with no notes');
 ok(derivePalette(null).isDefault && derivePalette({ primary: 'x' }).isDefault, 'null / invalid themes fall back to the default');
 const sat = (h) => hexToHsl(h).s;
-ok(BASE_HEX.every((r) => sat(def.vars[r.name]) < 1) && Object.values(def.hex).every((h) => sat(h) < 1), 'default theme is pure grey (no hue anywhere)');
-ok(contrast(def.vars['--navy'], '#ffffff') > 15 && contrast(def.vars['--blue'], '#ffffff') > 9 && contrast(def.vars['--muted'], '#ffffff') >= 4.5, 'default: white text on dark / light black and muted text are readable');
+const neutral = derivePalette(NEUTRAL_THEME);
+ok(Object.values(neutral.hex).every((h) => sat(h) < 1), 'Neutral preset is pure grey (no hue anywhere)');
+ok(def.anchors.primary === '#0a4273' && def.anchors.accent === '#2bc4e6', 'default theme uses the Proctora logo colours unchanged (no contrast adjustment needed)');
+ok(contrast(def.vars['--navy'], '#ffffff') >= 9 && contrast(def.vars['--blue'], '#ffffff') >= 5 && contrast(def.vars['--muted'], '#ffffff') >= 4.5 && contrast(def.vars['--ink'], '#ffffff') >= 10, 'default: white text on navy / blue, muted and body text are readable');
+ok(['--b-06361f', '--b-073526', '--b-06402a'].every((k) => contrast(def.vars[k], def.vars['--green']) >= 4.5), 'default: dark text on the cyan accent is readable');
 // base.css (the no-JS first paint) must equal the derived default, otherwise the first frame would differ from the themed app
 const css = fs.readFileSync(new URL('../src/theme/base.css', import.meta.url), 'utf8');
 const inCss = Object.fromEntries([...css.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));

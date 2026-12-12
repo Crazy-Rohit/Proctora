@@ -1,14 +1,22 @@
-// Grants the v1.1 subjects ("mlflow" ML Workflow, "cloud" Cloud) to EVERY proctor. Idempotent.
+// Grants the newer subjects to EVERY proctor. Idempotent. Default list = the v1.1 subjects (mlflow, cloud) plus the v1.2
+// technology and aptitude subjects; pass --subjects a,b,c to grant only some.
 //
-//   npm run grant-new-subjects            dry-run: prints what would change, writes nothing
-//   npm run grant-new-subjects -- --apply writes the missing proctor_subjects rows
+//   npm run grant-new-subjects                          dry-run: prints what would change, writes nothing
+//   npm run grant-new-subjects -- --apply               writes the missing proctor_subjects rows
+//   npm run grant-new-subjects -- --subjects quant,verbal --apply
 //
 // RUN IT ONLY AFTER the new backend (with the v1.1 catalog) is live: an older API that does not know these subject ids
 // would fail on proctors whose subject list contains them. Safe to re-run; existing rows are never touched.
 import { query, tx, getPool } from '../src/db.js';
 import { SUBJECTS } from '../src/catalog.js';
 
-const NEW_SUBJECTS = ['mlflow', 'cloud'];
+const DEFAULT_SUBJECTS = [
+  'mlflow', 'cloud',
+  'python', 'javascript', 'java', 'cpp', 'webdev', 'backend', 'dbms', 'dsatheory', 'os', 'networks', 'oop', 'sysdesign', 'devops', 'security',
+  'dataeng', 'datasci', 'genai', 'testing', 'quant', 'logical', 'datainterp', 'verbal',
+];
+const arg = process.argv.find((a) => a.startsWith('--subjects='))?.split('=')[1] || (process.argv.includes('--subjects') ? process.argv[process.argv.indexOf('--subjects') + 1] : '');
+const NEW_SUBJECTS = arg ? arg.split(',').map((x) => x.trim()).filter(Boolean) : DEFAULT_SUBJECTS;
 const apply = process.argv.includes('--apply');
 
 const known = new Set(SUBJECTS.map((s) => s.id));
