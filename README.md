@@ -8,7 +8,7 @@ Proctora lets you run real, timed, proctored tests for your candidates and see t
 for any subject you want, and choose your own theme (name, logo and colours) from one Settings page.
 
 - **Take proper tests.** Create a session, share a link, and candidates take a timed test in the browser while you monitor it live.
-- **Any subject you want.** Coding, SQL, NoSQL, UI debugging, MCQ and drag-and-drop questions out of the box; add your own questions
+- **Any subject you want.** Coding, SQL, NoSQL, UI debugging, MCQs and drag-and-drop questions out of the box; add your own questions
   and your own subjects (see [Add your own questions](#add-your-own-questions)).
 - **Your theme.** Upload a logo and the colours are picked for you, or choose them with a colour picker. Your name, logo and colours
   show everywhere, including the PDF result and the certificate.
